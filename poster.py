@@ -25,6 +25,7 @@ LEADERS = ("dinesh", "selva", "veera")          # respectful hero posts only
 PILLARS = ("mari", "mani", "madhu", "ashwin")   # hero / data cards only, no roasts
 IST = dt.timezone(dt.timedelta(hours=5, minutes=30))
 WEIGHTS = {"event": 4, "bigtext": 3, "bubbles": 3, "scene": 2.5, "mass": 1.5, "wall": 1.5, "vs": 1}
+SKIP = set()   # families that failed in this run; plan() avoids them on retry
 COOLDOWN = {"wall": 6, "vs": 8, "scene": 2}                  # min posts between repeats
 
 
@@ -239,7 +240,7 @@ def when_ok(item, slot):
 def plan(posts, avatars, data, state, ev=()):
     own = [p["caption"] for p in posts if p["name"].lower() == SELF.lower()]
     fs = os.environ.get("FORCE_STYLE")
-    if not fs:
+    if not fs and "speech" not in SKIP:
         for q in data["queue"]:
             if q["caption"] not in own and q["person"] in avatars:
                 return {"family": "speech", "people": [q["person"]], "tpl": q, "caption": q["caption"]}
@@ -254,6 +255,8 @@ def plan(posts, avatars, data, state, ev=()):
 
     fams = {}
     for f, w in WEIGHTS.items():
+        if f in SKIP:
+            continue
         if f in last_fams or since[f] < COOLDOWN.get(f, 0):
             continue
         if f == "wall" and len(board) < 3:
@@ -380,7 +383,15 @@ def submit(s, jpg, caption):
     action = requests.compat.urljoin(url, form.get("action") or url)
     data = {i["name"]: i.get("value", "") for i in form.select("input[type=hidden][name]")}
     data["caption"] = caption
-    r = s.post(action, data=data, files={"photo": ("instant.jpg", jpg, "image/jpeg")}, timeout=90)
+    for attempt in range(3):
+        try:
+            r = s.post(action, data=data, files={"photo": ("instant.jpg", jpg, "image/jpeg")}, timeout=90)
+            break
+        except requests.RequestException as e:
+            log("upload attempt failed:", type(e).__name__)
+            if attempt == 2:
+                raise
+            time.sleep(10)
     if "Please upload a JPG" in r.text:
         raise SystemExit("Server rejected the upload (format message).")
     posts, _ = read_feed(s)
@@ -412,20 +423,31 @@ def main():
         if not DRY:
             wait_for_slot(s)
         posts, avatars = read_feed(s)
-    ev = event_photos()
-    c = plan(posts, avatars, data, state, ev)
-    log("Family:", c["family"], "| People:", c["people"], "| Slot:", slot_now(), "\nCaption:", c["caption"])
-    if c["family"] == "event":
-        imgs = [fetch_album_photo(c["photo"]["url"])]
-    else:
-        imgs = [fetch_avatar(s, avatars[p]) for p in c["people"][:3 if c["family"] == "wall" else 2]]
-    if c["family"] == "scene":
-        c["back"] = backdrop(c["tpl"]["prompt"])
-        c["person"] = cutout(imgs[0])
-        log("scene: backdrop", "ok" if c["back"] else "MISSING", "| cutout", "ok" if c["person"] else "fallback oval")
-        if not c["back"] and not DEMO:
-            raise SystemExit("Backdrop generation failed; skipping this slot rather than posting a bad image.")
-    jpg = render(build_spec(c, imgs))
+    jpg = c = None
+    for attempt in range(4):
+        try:
+            ev = event_photos()
+            c = plan(posts, avatars, data, state, ev)
+            log("Family:", c["family"], "| People:", c["people"], "| Slot:", slot_now(), "\nCaption:", c["caption"])
+            if c["family"] == "event":
+                imgs = [fetch_album_photo(c["photo"]["url"])]
+            else:
+                imgs = [fetch_avatar(s, avatars[p]) for p in c["people"][:3 if c["family"] == "wall" else 2]]
+            if c["family"] == "scene":
+                c["back"] = backdrop(c["tpl"]["prompt"])
+                c["person"] = cutout(imgs[0])
+                log("scene: backdrop", "ok" if c["back"] else "MISSING", "| cutout", "ok" if c["person"] else "fallback oval")
+                if not c["back"] and not DEMO:
+                    raise RuntimeError("backdrop generation failed")
+            jpg = render(build_spec(c, imgs))
+            break
+        except Exception as e:
+            log(f"attempt {attempt + 1} failed ({type(e).__name__}: {str(e)[:100]}) - trying another style")
+            if c:
+                SKIP.add(c["family"])
+            c = jpg = None
+    if not jpg:
+        raise SystemExit("All attempts to build an image failed.")
     OUT.mkdir(exist_ok=True)
     (OUT / "post.jpg").write_bytes(jpg)
     (OUT / "caption.txt").write_text(c["caption"], encoding="utf-8")
