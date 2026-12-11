@@ -6,3 +6,5 @@ __pycache__/
 probe*.py
 home.html
 feed.html
+tagger.html
+album_tags.json.bak

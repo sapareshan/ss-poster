@@ -312,5 +312,132 @@
         "lunch"
       ]
     }
-  ]
+  ],
+  "event": {
+    "fun": [
+      {
+        "kind": "subtitle",
+        "text": "ஆஹா… ஆரம்பிச்சிட்டாங்கய்யா… ஆரம்பிச்சிட்டாங்க!",
+        "caption": "😂"
+      },
+      {
+        "kind": "subtitle",
+        "text": "ஒரு தடவை Instant போட்டா… நூறு தடவை போட்ட மாதிரி!",
+        "caption": "🔥😂"
+      },
+      {
+        "kind": "subtitle",
+        "text": "என்ன கொடுமை சார் இது… Leaderboard-ல நான் இல்லையே!",
+        "caption": "{n} 😅"
+      },
+      {
+        "kind": "subtitle",
+        "text": "Camera எங்க இருந்தாலும்… நான் ready!",
+        "caption": "📸😎"
+      },
+      {
+        "kind": "subtitle",
+        "text": "ஒரே ஒரு Photo… ஊரே பேசுது!",
+        "caption": "Year End Event நினைவுகள் 🎉"
+      },
+      {
+        "kind": "subtitle",
+        "text": "இந்த Smile-க்கு Full marks!",
+        "caption": "😁📸"
+      },
+      {
+        "kind": "bubbles",
+        "b1": "Event முடிஞ்சாலும்…\nPhoto நிக்காது! 📸",
+        "b2": "Instant-ஆ மாறிடுச்சு 😎",
+        "caption": "{n} 🎉"
+      },
+      {
+        "kind": "bubbles",
+        "b1": "இந்த Photo எப்போ\nஎடுத்தாங்க? 🤔",
+        "b2": "Kali அண்ணா கண்ணுல\nஎல்லாமே படுது 😂",
+        "caption": "📸😂"
+      },
+      {
+        "kind": "bubbles",
+        "b1": "அன்னைக்கு Event…\nஇன்னைக்கு Instant! 🎉",
+        "b2": "Memories never die 😎",
+        "caption": "🎉📸"
+      },
+      {
+        "kind": "bigtext",
+        "lines": [
+          "Event-ல",
+          "*நான்* தான்",
+          "Hero!",
+          "😎"
+        ],
+        "caption": "{n} Mass 😎"
+      },
+      {
+        "kind": "bigtext",
+        "lines": [
+          "இந்த",
+          "*Photo*",
+          "Viral",
+          "ஆகும்! 🔥"
+        ],
+        "caption": "🔥📸"
+      },
+      {
+        "kind": "plain",
+        "caption": "Year End Event 2025 🎉📸"
+      }
+    ],
+    "hero": [
+      {
+        "kind": "subtitle",
+        "text": "இவங்க வந்தாலே Event Hit!",
+        "caption": "{n} 🔥"
+      },
+      {
+        "kind": "subtitle",
+        "text": "Mass entry… Class performance! 😎",
+        "caption": "{n} 😎🔥"
+      },
+      {
+        "kind": "bigtext",
+        "lines": [
+          "*Event*",
+          "Hero",
+          "Entry! 🔥"
+        ],
+        "caption": "{n} 🔥"
+      },
+      {
+        "kind": "bubbles",
+        "b1": "Event-னா நான்\nthere-ல இருப்பேன்! 😎",
+        "b2": "Photo-வும் ready 📸",
+        "caption": "{n} 😎"
+      },
+      {
+        "kind": "plain",
+        "caption": "Year End Event 2025 🎉📸"
+      }
+    ],
+    "respect": [
+      {
+        "kind": "subtitle",
+        "text": "Leader-னா இவங்கதான்! 🙌",
+        "caption": "{n} 🙌"
+      },
+      {
+        "kind": "bigtext",
+        "lines": [
+          "*Boss*",
+          "Mode",
+          "ON 😎"
+        ],
+        "caption": "{n} 😎"
+      },
+      {
+        "kind": "plain",
+        "caption": "Year End Event 2025 🎉"
+      }
+    ]
+  }
 }

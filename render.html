@@ -21,7 +21,7 @@ function photo(img,x,y,w,h,label,hue){
   if(img){
     const sc=Math.max(w/img.width,h/img.height), dw=img.width*sc, dh=img.height*sc;
     ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
-    ctx.drawImage(img,x+(w-dw)*(window.FX==null?0.5:window.FX),y+(h-dh)/2,dw,dh);
+    ctx.drawImage(img,x+(w-dw)*(window.FX==null?0.5:window.FX),y+(h-dh)*(window.FY==null?0.5:window.FY),dw,dh);
     ctx.restore(); sharpen(x,y,w,h,0.35); return;
   }
   const g=ctx.createLinearGradient(x,y,x+w,y+h);g.addColorStop(0,`hsl(${hue},60%,45%)`);g.addColorStop(1,`hsl(${hue+40},60%,25%)`);
@@ -260,6 +260,22 @@ function scene(back,person,face,s){
   textBlock(s.sub,S/2,S-h2-60,S-120,66,'#fff',900);ctx.restore();
 }
 
+/* ---- event photo with movie-subtitle line ---- */
+function subtitle(img,s){
+  window.FY=0.3; photo(img,0,0,S,S,s.name,200); window.FY=null;
+  let g=ctx.createLinearGradient(0,S*0.62,0,S);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.85)');ctx.fillStyle=g;ctx.fillRect(0,S*0.62,S,S*0.38);
+  ctx.font=`800 30px ${F}`;const tag='DM YEAR END 2025 🎉',tw=ctx.measureText(tag).width+44;
+  ctx.fillStyle='rgba(0,0,0,.6)';rr(36,36,tw,56,28);ctx.fill();ctx.fillStyle='#FFD93B';ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText(tag,58,64);
+  let size=62;ctx.font=`800 ${size}px ${F}`;
+  while(blockHeight(s.text,S-120,size,800)>230&&size>38){size-=4;}
+  const hh=blockHeight(s.text,S-120,size,800);
+  ctx.save();ctx.lineJoin='round';ctx.lineWidth=size*0.16;ctx.strokeStyle='#000';
+  const ls=lines(s.text,S-120),lh=size*1.3,top=S-hh-52;
+  ctx.font=`800 ${size}px ${F}`;ctx.textAlign='center';ctx.textBaseline='top';
+  ls.forEach((l,i)=>{ctx.strokeText(l,S/2,top+i*lh);ctx.fillStyle='#FFE45C';ctx.fillText(l,S/2,top+i*lh);});ctx.restore();
+}
+function plain(img,s){window.FY=0.3;photo(img,0,0,S,S,s.name,200);window.FY=null;}
+
 async function render(s){
   ctx.clearRect(0,0,S,S);
   const imgs=await Promise.all((s.imgs||[]).map(loadImg));
@@ -267,6 +283,8 @@ async function render(s){
   if(s.style==='scene'){scene(await loadImg(s.back),await loadImg(s.person),a,s);return cv.toDataURL('image/jpeg',0.92);}
   if(s.style==='speech')speech(a,s);
   else if(s.style==='mass')mass(a,s);
+  else if(s.style==='subtitle')subtitle(a,s);
+  else if(s.style==='plain')plain(a,s);
   else if(s.style==='bigtext')bigtext(a,s);
   else if(s.style==='bubbles')bubbles(a,s);
   else if(s.style==='wall')wall(imgs,s);

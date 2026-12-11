@@ -4,7 +4,7 @@ Env:  SS_USER, SS_PASS   login (GitHub secrets)
       SS_SELF            display name on the site (default Sapareshan)
       DRY_RUN=1          build the image, never submit
       PW_CHANNEL=chrome  use installed Chrome instead of bundled Chromium (local testing)
-      FORCE_STYLE=...    testing only: bigtext|bubbles|scene|wall|vs|mass
+      FORCE_STYLE=...    testing only: event|bigtext|bubbles|scene|wall|vs|mass
       CF_ACCOUNT_ID, CF_API_TOKEN   Cloudflare Workers AI (free) for scene backdrops
 Flags: --demo  no login; public feed + stand-in photos from ./study (dry run only)
 """
@@ -25,7 +25,7 @@ MAX_WAIT = 25 * 60
 LEADERS = ("dinesh", "selva", "veera")          # respectful hero posts only
 PILLARS = ("mari", "mani", "madhu", "ashwin")   # hero / data cards only, no roasts
 IST = dt.timezone(dt.timedelta(hours=5, minutes=30))
-WEIGHTS = {"bigtext": 3, "bubbles": 3, "scene": 2.5, "mass": 1.5, "wall": 1.5, "vs": 1}
+WEIGHTS = {"event": 4, "bigtext": 3, "bubbles": 3, "scene": 2.5, "mass": 1.5, "wall": 1.5, "vs": 1}
 COOLDOWN = {"wall": 6, "vs": 8, "scene": 2}                  # min posts between repeats
 
 
@@ -109,6 +109,41 @@ def fetch_avatar(s, ref):
     return f"data:{mime};base64,{base64.b64encode(data).decode()}"
 
 
+# ---------- event album (tagged photos of site people) ----------
+LEADERS_FULL = ("dinesh chid", "selvakumar d", "veera")
+PILLARS_FULL = ("marimuthu", "manikandan", "madhusudhan", "ashwin")
+
+
+def tier_full(name):
+    n = name.lower()
+    return "leader" if n.startswith(LEADERS_FULL) else "pillar" if n.startswith(PILLARS_FULL) else "other"
+
+
+def event_photos():
+    """Album photos that YOU tagged (album_tags.json) with exactly one site person."""
+    tf, uf = HERE / "album_tags.json", HERE / "album_url.txt"
+    if not (tf.exists() and uf.exists()):
+        return []
+    tags = json.loads(tf.read_text(encoding="utf-8")).get("tags", {})
+    if not tags:
+        return []
+    try:
+        html = requests.get(uf.read_text().strip(), headers={"User-Agent": "Mozilla/5.0"}, timeout=60).text
+    except Exception as e:
+        log("album fetch failed:", type(e).__name__)
+        return []
+    urls = {}
+    for u, w, h in re.findall(r'\["(https://lh3\.googleusercontent\.com/pw/[^"]+)",(\d+),(\d+)', html):
+        urls.setdefault(u.rsplit("/", 1)[-1][-32:], u)
+    return [{"id": i, "url": urls[i], "person": t[0]} for i, t in tags.items() if i in urls and len(t) == 1]
+
+
+def fetch_album_photo(url):
+    r = requests.get(url + "=w1200", timeout=60)
+    r.raise_for_status()
+    return "data:image/jpeg;base64," + base64.b64encode(r.content).decode()
+
+
 # ---------- AI scene helpers ----------
 def have_cf():
     return bool(os.environ.get("CF_ACCOUNT_ID") and os.environ.get("CF_API_TOKEN"))
@@ -159,8 +194,8 @@ def load_state():
         return {"recent": []}
 
 
-def save_state(st, family, people, caption):
-    st["recent"] = ([{"family": family, "people": people, "caption": caption}] + st["recent"])[:12]
+def save_state(st, family, people, caption, photo=None):
+    st["recent"] = ([{"family": family, "people": people, "caption": caption, "photo": photo}] + st["recent"])[:40]
     STATE.write_text(json.dumps(st, ensure_ascii=False, indent=1), encoding="utf-8")
 
 
@@ -180,7 +215,7 @@ def when_ok(item, slot):
     return "any" in w or slot in w
 
 
-def plan(posts, avatars, data, state):
+def plan(posts, avatars, data, state, ev=()):
     own = [p["caption"] for p in posts if p["name"].lower() == SELF.lower()]
     fs = os.environ.get("FORCE_STYLE")
     if not fs:
@@ -206,6 +241,8 @@ def plan(posts, avatars, data, state):
             continue
         if f in ("bigtext", "bubbles") and not others:
             continue
+        if f == "event" and not [x for x in ev if x["id"] not in {r.get("photo") for r in recent[:30]}]:
+            continue
         if f == "scene" and not (have_cf() or (DEMO and os.environ.get("DEMO_BACKDROP"))):
             continue
         fams[f] = w
@@ -222,6 +259,17 @@ def plan(posts, avatars, data, state):
         spec_t = [t for t in tpls if slot in t.get("when", [])]   # prefer time-of-day fits
         t = random.choice(spec_t if spec_t and random.random() < 0.7 else tpls)
         return {"family": fam, "people": [p], "tpl": t, "caption": t["caption"].replace("{n}", p)}
+    if fam == "event":
+        used = {r.get("photo") for r in recent[:30]}
+        cands = [x for x in ev if x["id"] not in used]
+        recent_p = {p for r in recent[:5] for p in r["people"]}
+        cands = [x for x in cands if x["person"] not in recent_p] or cands
+        ph = random.choice(cands)
+        pool_name = {"other": "fun", "pillar": "hero", "leader": "respect"}[tier_full(ph["person"])]
+        t = random.choice(data["event"][pool_name])
+        short = ph["person"].split()[0]
+        return {"family": "event", "people": [ph["person"]], "tpl": t, "photo": ph,
+                "caption": t["caption"].replace("{n}", short)}
     if fam == "scene":
         fresh = [n for n in pool if n not in last_people] or pool
         p = random.choice(fresh)
@@ -253,7 +301,17 @@ def plan(posts, avatars, data, state):
 def build_spec(c, imgs):
     fam, t = c["family"], c["tpl"]
     spec = {"style": fam, "name": c["people"][0], "imgs": imgs, "seed": random.randint(1, 10**6)}
-    if fam == "speech":
+    if fam == "event":
+        k = t["kind"]
+        spec["style"] = {"subtitle": "subtitle", "bubbles": "bubbles", "bigtext": "bigtext", "plain": "plain"}[k]
+        spec["name"] = c["people"][0].split()[0]
+        if k == "subtitle":
+            spec.update(text=t["text"])
+        elif k == "bubbles":
+            spec.update(b1=t["b1"], b2=t.get("b2"))
+        elif k == "bigtext":
+            spec.update(lines=t["lines"])
+    elif fam == "speech":
         spec.update(b1=t["b1"], b2=t["b2"], bar1=t["bar1"], bar2=t["bar2"])
     elif fam == "scene":
         spec.update(title=t["title"], sub=t["sub"], pos=random.choice(["left", "center", "right"]),
@@ -328,9 +386,13 @@ def main():
         if not DRY:
             wait_for_slot(s)
         posts, avatars = read_feed(s)
-    c = plan(posts, avatars, data, state)
+    ev = event_photos()
+    c = plan(posts, avatars, data, state, ev)
     log("Family:", c["family"], "| People:", c["people"], "| Slot:", slot_now(), "\nCaption:", c["caption"])
-    imgs = [fetch_avatar(s, avatars[p]) for p in c["people"][:3 if c["family"] == "wall" else 2]]
+    if c["family"] == "event":
+        imgs = [fetch_album_photo(c["photo"]["url"])]
+    else:
+        imgs = [fetch_avatar(s, avatars[p]) for p in c["people"][:3 if c["family"] == "wall" else 2]]
     if c["family"] == "scene":
         c["back"] = backdrop(c["tpl"]["prompt"])
         c["person"] = cutout(imgs[0])
@@ -346,7 +408,7 @@ def main():
         log("DRY RUN - nothing submitted.")
         return
     submit(s, jpg, c["caption"])
-    save_state(state, c["family"], c["people"][:2], c["caption"])
+    save_state(state, c["family"], c["people"][:2], c["caption"], (c.get("photo") or {}).get("id"))
 
 
 if __name__ == "__main__":
