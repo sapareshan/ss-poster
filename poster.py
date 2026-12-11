@@ -302,15 +302,19 @@ def build_spec(c, imgs):
     fam, t = c["family"], c["tpl"]
     spec = {"style": fam, "name": c["people"][0], "imgs": imgs, "seed": random.randint(1, 10**6)}
     if fam == "event":
+        # Overlays that float over the picture could cover faces, so event photos only get a bottom subtitle.
         k = t["kind"]
-        spec["style"] = {"subtitle": "subtitle", "bubbles": "bubbles", "bigtext": "bigtext", "plain": "plain"}[k]
         spec["name"] = c["people"][0].split()[0]
-        if k == "subtitle":
-            spec.update(text=t["text"])
-        elif k == "bubbles":
-            spec.update(b1=t["b1"], b2=t.get("b2"))
-        elif k == "bigtext":
-            spec.update(lines=t["lines"])
+        if k == "plain":
+            spec["style"] = "plain"
+        else:
+            if k == "subtitle":
+                txt = t["text"]
+            elif k == "bubbles":
+                txt = (t["b1"] + " " + (t.get("b2") or "")).replace("\n", " ")
+            else:
+                txt = " ".join(t["lines"]).replace("*", "")
+            spec.update(style="subtitle", text=" ".join(txt.split()))
     elif fam == "speech":
         spec.update(b1=t["b1"], b2=t["b2"], bar1=t["bar1"], bar2=t["bar2"])
     elif fam == "scene":
