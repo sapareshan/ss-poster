@@ -1,10 +1,14 @@
-"""Secret Santa 'Instant' auto-poster.
+"""Secret Santa 'Instant' auto-poster (v2: human-style templates, live-feed data).
 
-Env: SS_USER, SS_PASS (login), SS_SELF (display name, default Sapareshan)
-     DRY_RUN=1  -> build the image, never submit the form
-Flags: --demo  -> no login; uses the public feed with placeholder avatars (dry run only)
+Env:  SS_USER, SS_PASS   login (GitHub secrets)
+      SS_SELF            display name on the site (default Sapareshan)
+      DRY_RUN=1          build the image, never submit
+      PW_CHANNEL=chrome  use installed Chrome instead of bundled Chromium (local testing)
+      FORCE_STYLE=...    testing only: bigtext|bubbles|scene|wall|vs|mass
+      CF_ACCOUNT_ID, CF_API_TOKEN   Cloudflare Workers AI (free) for scene backdrops
+Flags: --demo  no login; public feed + stand-in photos from ./study (dry run only)
 """
-import base64, json, os, random, re, sys, time
+import base64, datetime as dt, glob, io, json, os, random, re, sys, time
 from pathlib import Path
 import requests
 from bs4 import BeautifulSoup
@@ -13,13 +17,16 @@ from playwright.sync_api import sync_playwright
 BASE = "https://ss2026.dsignzmedia.com"
 HERE = Path(__file__).parent
 OUT = HERE / "out"
+STATE = HERE / "state.json"
 SELF = os.environ.get("SS_SELF", "Sapareshan")
 DEMO = "--demo" in sys.argv
 DRY = DEMO or os.environ.get("DRY_RUN") == "1"
 MAX_WAIT = 25 * 60
-STYLES = ["speech", "mass", "combo"]
-LEADERS = ("dinesh", "selva", "veera")            # respectful mass posts only
-PILLARS = ("mari", "mani", "madhu", "ashwin")      # hero / mass only
+LEADERS = ("dinesh", "selva", "veera")          # respectful hero posts only
+PILLARS = ("mari", "mani", "madhu", "ashwin")   # hero / data cards only, no roasts
+IST = dt.timezone(dt.timedelta(hours=5, minutes=30))
+WEIGHTS = {"bigtext": 3, "bubbles": 3, "scene": 2.5, "mass": 1.5, "wall": 1.5, "vs": 1}
+COOLDOWN = {"wall": 6, "vs": 8, "scene": 2}                  # min posts between repeats
 
 
 def log(*a):
@@ -28,11 +35,14 @@ def log(*a):
 
 def tier(name):
     n = name.lower()
-    if n.startswith(LEADERS):
-        return "leader"
-    if n.startswith(PILLARS):
-        return "pillar"
-    return "other"
+    return "leader" if n.startswith(LEADERS) else "pillar" if n.startswith(PILLARS) else "other"
+
+
+def slot_now():
+    h = dt.datetime.now(IST)
+    t = h.hour + h.minute / 60
+    return ("morning" if t < 11 else "tea" if t < 12.5 else "lunch" if t < 14.5
+            else "any" if t < 16 else "tea" if t < 17.5 else "evening")
 
 
 # ---------- site access ----------
@@ -66,14 +76,22 @@ def wait_for_slot(s):
         time.sleep(max(wait, 5))
 
 
+def age_minutes(txt):
+    m = re.search(r"(\d+)\s*(min|h|d)", txt)
+    if not m:
+        return 0 if "now" in txt else 99999
+    return int(m.group(1)) * {"min": 1, "h": 60, "d": 1440}[m.group(2)]
+
+
 def read_feed(s):
     soup = BeautifulSoup(s.get(BASE + "/index.php", timeout=30).text, "html.parser")
     posts, avatars = [], {}
     for f in soup.select("figure.instant"):
         by = f.select_one(".instant-by")
         name = by.select_one("b").get_text(strip=True)
-        cap = (f.select_one(".instant-cap") or by).get_text(strip=True) if f.select_one(".instant-cap") else ""
-        posts.append({"name": name, "caption": cap})
+        capel = f.select_one(".instant-cap")
+        posts.append({"name": name, "caption": capel.get_text(strip=True) if capel else "",
+                      "age": age_minutes(by.select("span")[-1].get_text(" ", strip=True))})
         av = by.select_one(".avatar")
         m = re.search(r"url\(['\"]?([^'\")]+)", av.get("style", "")) if av else None
         if m and name not in avatars:
@@ -81,78 +99,186 @@ def read_feed(s):
     return posts, avatars
 
 
-def fetch_avatar(s, url):
-    r = s.get(requests.compat.urljoin(BASE + "/", url), timeout=30)
-    r.raise_for_status()
-    mime = r.headers.get("content-type", "image/jpeg").split(";")[0]
-    return f"data:{mime};base64,{base64.b64encode(r.content).decode()}"
-
-
-# ---------- choosing what to post ----------
-def pattern(tpl):
-    return re.compile("^" + re.escape(tpl).replace(r"\{n\}", "(.+?)").replace(r"\{m\}", "(.+?)") + "$")
-
-
-def identify(caption, data):
-    for style in STYLES:
-        for t in data[style]:
-            m = pattern(t["caption"]).match(caption)
-            if m:
-                return style, list(m.groups())
-    return None, []
-
-
-def choose(posts, avatars, data):
-    own = [p["caption"] for p in posts if p["name"].lower() == SELF.lower()]
-    # 1) queue first
-    fs = os.environ.get("FORCE_STYLE")
-    for q in ([] if fs else data["queue"]):
-        if q["caption"] not in own and q["person"] in avatars:
-            return {"style": q["style"], "people": [q["person"]], "spec": q, "caption": q["caption"]}
-    # 2) rotate style, avoid recently used people
-    recent_styles, recent_people = [], set()
-    for c in own[:6]:
-        st, who = identify(c, data)
-        if st:
-            recent_styles.append(st)
-            recent_people.update(who)
-    last = recent_styles[0] if recent_styles else None
-    style = fs or (STYLES[(STYLES.index(last) + 1) % 3] if last else "speech")
-    pool = [n for n in avatars if n.lower() != SELF.lower()]
-    fresh = [n for n in pool if n not in recent_people] or pool
-    if style == "mass":
-        cands = fresh
+def fetch_avatar(s, ref):
+    if DEMO:
+        data, mime = Path(ref).read_bytes(), "image/jpeg"
     else:
-        cands = [n for n in fresh if tier(n) == "other"] or [n for n in pool if tier(n) == "other"]
-    if not cands:
-        raise SystemExit("No eligible people with profile photos.")
-    p1 = random.choice(cands)
-    tpls = [t for t in data[style] if t["caption"].format(n=p1, m="X") not in own]
-    t = random.choice(tpls or data[style])
-    people = [p1]
-    if style == "combo":
-        others = [n for n in pool if tier(n) == "other" and n != p1] or [n for n in pool if n != p1]
-        people.append(random.choice(others))
-    return {"style": style, "people": people, "spec": t,
-            "caption": t["caption"].format(n=p1, m=people[-1])}
+        r = s.get(requests.compat.urljoin(BASE + "/", ref), timeout=30)
+        r.raise_for_status()
+        data, mime = r.content, r.headers.get("content-type", "image/jpeg").split(";")[0]
+    return f"data:{mime};base64,{base64.b64encode(data).decode()}"
+
+
+# ---------- AI scene helpers ----------
+def have_cf():
+    return bool(os.environ.get("CF_ACCOUNT_ID") and os.environ.get("CF_API_TOKEN"))
+
+
+def backdrop(prompt):
+    """Free text-to-image backdrop (Cloudflare Workers AI, FLUX schnell). Returns data URL or None."""
+    if DEMO and os.environ.get("DEMO_BACKDROP"):
+        return "data:image/jpeg;base64," + base64.b64encode(Path(os.environ["DEMO_BACKDROP"]).read_bytes()).decode()
+    if not have_cf():
+        return None
+    acc, tok = os.environ["CF_ACCOUNT_ID"], os.environ["CF_API_TOKEN"]
+    try:
+        r = requests.post(
+            f"https://api.cloudflare.com/client/v4/accounts/{acc}/ai/run/@cf/black-forest-labs/flux-1-schnell",
+            headers={"Authorization": f"Bearer {tok}"}, json={"prompt": prompt, "steps": 6}, timeout=120)
+        r.raise_for_status()
+        return "data:image/jpeg;base64," + r.json()["result"]["image"]
+    except Exception as e:
+        log("backdrop failed:", type(e).__name__, str(e)[:120])
+        return None
+
+
+def cutout(data_url):
+    """Remove the photo background with rembg (people segmentation). None -> caller falls back to a soft oval."""
+    try:
+        from rembg import remove, new_session
+        from PIL import Image
+        raw = base64.b64decode(data_url.split(",", 1)[1])
+        out = remove(raw, session=new_session("u2net_human_seg"))
+        im = Image.open(io.BytesIO(out)).convert("RGBA")
+        box = im.getchannel("A").point(lambda a: 255 if a > 24 else 0).getbbox()
+        if not box or (box[2] - box[0]) * (box[3] - box[1]) < 0.15 * im.width * im.height:
+            return None
+        buf = io.BytesIO()
+        im.crop(box).save(buf, "PNG")
+        return "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode()
+    except Exception as e:
+        log("cutout unavailable:", type(e).__name__)
+        return None
+
+
+# ---------- state (recent families / people) ----------
+def load_state():
+    try:
+        return json.loads(STATE.read_text(encoding="utf-8"))
+    except Exception:
+        return {"recent": []}
+
+
+def save_state(st, family, people, caption):
+    st["recent"] = ([{"family": family, "people": people, "caption": caption}] + st["recent"])[:12]
+    STATE.write_text(json.dumps(st, ensure_ascii=False, indent=1), encoding="utf-8")
+
+
+# ---------- planning ----------
+def leaderboard(posts, avatars):
+    recent = [p for p in posts if p["age"] <= 1440]
+    pool, label = (recent, "TODAY") if len({p["name"] for p in recent}) >= 3 else (posts, "RECENT")
+    counts = {}
+    for p in pool:
+        counts[p["name"]] = counts.get(p["name"], 0) + 1
+    ranked = sorted(counts.items(), key=lambda kv: -kv[1])
+    return [{"name": n, "count": c} for n, c in ranked if n in avatars], label
+
+
+def when_ok(item, slot):
+    w = item.get("when", ["any"])
+    return "any" in w or slot in w
+
+
+def plan(posts, avatars, data, state):
+    own = [p["caption"] for p in posts if p["name"].lower() == SELF.lower()]
+    fs = os.environ.get("FORCE_STYLE")
+    if not fs:
+        for q in data["queue"]:
+            if q["caption"] not in own and q["person"] in avatars:
+                return {"family": "speech", "people": [q["person"]], "tpl": q, "caption": q["caption"]}
+    recent = state["recent"]
+    last_fams = [r["family"] for r in recent[:3]]
+    last_people = {p for r in recent[:5] for p in r["people"]}
+    since = {f: next((i for i, r in enumerate(recent) if r["family"] == f), 99) for f in WEIGHTS}
+    board, label = leaderboard(posts, avatars)
+    slot = slot_now()
+    pool = [n for n in avatars if n.lower() != SELF.lower()]
+    others = [n for n in pool if tier(n) == "other"]
+
+    fams = {}
+    for f, w in WEIGHTS.items():
+        if f in last_fams or since[f] < COOLDOWN.get(f, 0):
+            continue
+        if f == "wall" and len(board) < 3:
+            continue
+        if f == "vs" and len(board) < 2:
+            continue
+        if f in ("bigtext", "bubbles") and not others:
+            continue
+        if f == "scene" and not (have_cf() or (DEMO and os.environ.get("DEMO_BACKDROP"))):
+            continue
+        fams[f] = w
+    if fs:
+        fams = {fs: 1}
+    if not fams:
+        fams = {"bigtext": 1}
+    fam = random.choices(list(fams), weights=list(fams.values()))[0]
+
+    if fam in ("bigtext", "bubbles"):
+        fresh = [n for n in others if n not in last_people] or others
+        p = random.choice(fresh)
+        tpls = [t for t in data[fam] if when_ok(t, slot) and t["caption"] not in own] or data[fam]
+        spec_t = [t for t in tpls if slot in t.get("when", [])]   # prefer time-of-day fits
+        t = random.choice(spec_t if spec_t and random.random() < 0.7 else tpls)
+        return {"family": fam, "people": [p], "tpl": t, "caption": t["caption"].replace("{n}", p)}
+    if fam == "scene":
+        fresh = [n for n in pool if n not in last_people] or pool
+        p = random.choice(fresh)
+        tpls = [t for t in data["scene"] if when_ok(t, slot) and t["caption"] not in own] or data["scene"]
+        spec_t = [t for t in tpls if slot in t.get("when", [])]
+        t = random.choice(spec_t if spec_t and random.random() < 0.6 else tpls)
+        return {"family": fam, "people": [p], "tpl": t, "caption": t["caption"]}
+    if fam == "mass":
+        fresh = [n for n in pool if n not in last_people] or pool
+        p = random.choice(fresh)
+        t = random.choice(data["mass"])
+        return {"family": fam, "people": [p], "tpl": t, "caption": t["caption"].format(n=p)}
+    if fam == "wall":
+        t = random.choice(data["wall"])
+        a = board[0]["name"]
+        return {"family": fam, "people": [x["name"] for x in board[:6]], "tpl": t, "board": board[:6],
+                "label": label, "caption": t["caption"].format(a=a), "note": t["note"].format(a=a)}
+    # vs: prefer the running Kali vs Mari fight
+    by = {x["name"].lower(): x for x in board}
+    k = next((x for n, x in by.items() if n.startswith("kali")), None)
+    m = next((x for n, x in by.items() if n.startswith("mari")), None)
+    pair = [k, m] if k and m else board[:2]
+    t = random.choice(data["vs"])
+    note = "சம பலம்! Tie ஆயிடுச்சு 😂🔥" if pair[0]["count"] == pair[1]["count"] else t["note"]
+    return {"family": "vs", "people": [pair[0]["name"], pair[1]["name"]], "tpl": t, "pair": pair,
+            "caption": t["caption"].format(a=pair[0]["name"], b=pair[1]["name"]), "note": note}
 
 
 def build_spec(c, imgs):
-    sp, st, ppl = c["spec"], c["style"], c["people"]
-    spec = {"style": st, "name": ppl[0], "imgA": imgs[0], "seed": random.randint(1, 10**6)}
-    if st == "speech":
-        spec.update(b1=sp["b1"], b2=sp["b2"], bar1=sp["bar1"], bar2=sp["bar2"])
-    elif st == "mass":
-        spec.update(sub=sp["sub"], punch=sp["punch"])
+    fam, t = c["family"], c["tpl"]
+    spec = {"style": fam, "name": c["people"][0], "imgs": imgs, "seed": random.randint(1, 10**6)}
+    if fam == "speech":
+        spec.update(b1=t["b1"], b2=t["b2"], bar1=t["bar1"], bar2=t["bar2"])
+    elif fam == "scene":
+        spec.update(title=t["title"], sub=t["sub"], pos=random.choice(["left", "center", "right"]),
+                    back=c.get("back"), person=c.get("person"))
+    elif fam == "bigtext":
+        spec.update(lines=t["lines"])
+    elif fam == "bubbles":
+        spec.update(b1=t["b1"], b2=t.get("b2"))
+    elif fam == "mass":
+        spec.update(sub=t["sub"], punch=t["punch"])
+    elif fam == "wall":
+        today = c["label"] == "TODAY"
+        spec.update(title=("TODAY'S " if today else "") + t["title"],
+                    sub="Top posters " + ("today" if today else "lately"),
+                    items=c["board"], note=c["note"])
     else:
-        spec.update(a=sp["a"], b=sp["b"], pa=ppl[0], pb=ppl[1], imgB=imgs[1])
+        spec.update(a=c["pair"][0], b=c["pair"][1], note=c["note"])
     return spec
 
 
 def render(spec):
     html = (HERE / "render.html").read_text(encoding="utf-8")
     with sync_playwright() as pw:
-        ch = os.environ.get("PW_CHANNEL"); b = pw.chromium.launch(channel=ch) if ch else pw.chromium.launch()
+        ch = os.environ.get("PW_CHANNEL")
+        b = pw.chromium.launch(channel=ch) if ch else pw.chromium.launch()
         page = b.new_page(viewport={"width": 1080, "height": 1080})
         page.set_content(html)
         page.evaluate("document.fonts.ready")
@@ -180,23 +306,37 @@ def submit(s, jpg, caption):
     log("POSTED OK:", caption)
 
 
+def demo_avatars(posts):
+    files = sorted(glob.glob(str(HERE / "study" / "*_*.jpg")))
+    names = []
+    for p in posts:
+        if p["name"] not in names:
+            names.append(p["name"])
+    return {n: files[(i * 5) % len(files)] for i, n in enumerate(names)}
+
+
 def main():
     data = json.loads((HERE / "captions.json").read_text(encoding="utf-8"))
+    state = load_state()
     s = requests.Session()
     s.headers["User-Agent"] = "Mozilla/5.0 (ss-poster)"
     if DEMO:
-        posts, avatars = read_feed(s)
-        avatars = {p["name"]: None for p in posts if p["name"].lower() != SELF.lower()}
+        posts, _ = read_feed(s)
+        avatars = demo_avatars(posts)
     else:
         login(s)
         if not DRY:
             wait_for_slot(s)
         posts, avatars = read_feed(s)
-    c = choose(posts, avatars, data)
-    log("Style:", c["style"], "| People:", c["people"], "\nCaption:", c["caption"])
-    imgs = [None if DEMO else fetch_avatar(s, avatars[p]) for p in c["people"]]
-    while len(imgs) < 2:
-        imgs.append(None)
+    c = plan(posts, avatars, data, state)
+    log("Family:", c["family"], "| People:", c["people"], "| Slot:", slot_now(), "\nCaption:", c["caption"])
+    imgs = [fetch_avatar(s, avatars[p]) for p in c["people"][:3 if c["family"] == "wall" else 2]]
+    if c["family"] == "scene":
+        c["back"] = backdrop(c["tpl"]["prompt"])
+        c["person"] = cutout(imgs[0])
+        log("scene: backdrop", "ok" if c["back"] else "MISSING", "| cutout", "ok" if c["person"] else "fallback oval")
+        if not c["back"] and not DEMO:
+            raise SystemExit("Backdrop generation failed; skipping this slot rather than posting a bad image.")
     jpg = render(build_spec(c, imgs))
     OUT.mkdir(exist_ok=True)
     (OUT / "post.jpg").write_bytes(jpg)
@@ -206,6 +346,7 @@ def main():
         log("DRY RUN - nothing submitted.")
         return
     submit(s, jpg, c["caption"])
+    save_state(state, c["family"], c["people"][:2], c["caption"])
 
 
 if __name__ == "__main__":

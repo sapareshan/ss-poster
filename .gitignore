@@ -1,5 +1,6 @@
 venv/
 out/
+study/
 __pycache__/
 *.pyc
 probe*.py

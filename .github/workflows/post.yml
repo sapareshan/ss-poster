@@ -2,7 +2,7 @@ name: ss-poster
 
 on:
   schedule:
-    # IST :06 and :36  ==  UTC :36 and :06.  Office hours only (IST ~09:00-19:00 => UTC 03:30-13:30)
+    # IST :06 and :36 == UTC :36 and :06. Office hours only (IST ~09:00-19:00).
     - cron: "6,36 3-13 * * *"
   workflow_dispatch:
     inputs:
@@ -10,6 +10,9 @@ on:
         description: "Dry run (build image, do not post)"
         type: boolean
         default: true
+
+permissions:
+  contents: write
 
 concurrency:
   group: ss-poster
@@ -28,10 +31,16 @@ jobs:
       - run: pip install -r requirements.txt
       - run: playwright install --with-deps chromium
       - run: sudo apt-get install -y fonts-noto-core fonts-noto-color-emoji fonts-indic
+      - uses: actions/cache@v4
+        with:
+          path: ~/.u2net
+          key: u2net-human-seg
       - name: Run poster
         env:
           SS_USER: ${{ secrets.SS_USER }}
           SS_PASS: ${{ secrets.SS_PASS }}
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
           DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run && '1' || '' }}
         run: python poster.py
       - uses: actions/upload-artifact@v4
@@ -40,3 +49,10 @@ jobs:
           name: last-post
           path: out/
           if-no-files-found: ignore
+      - name: Save state
+        if: success() && !(github.event_name == 'workflow_dispatch' && inputs.dry_run)
+        run: |
+          git config user.name "ss-poster"
+          git config user.email "ss-poster@users.noreply.github.com"
+          git add state.json || true
+          git diff --cached --quiet || (git commit -m "state" && git push)
