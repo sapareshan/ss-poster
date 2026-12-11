@@ -12,7 +12,6 @@ import base64, datetime as dt, glob, io, json, os, random, re, sys, time
 from pathlib import Path
 import requests
 from bs4 import BeautifulSoup
-from playwright.sync_api import sync_playwright
 
 BASE = "https://ss2026.dsignzmedia.com"
 HERE = Path(__file__).parent
@@ -61,6 +60,27 @@ def get_home(s):
     return BeautifulSoup(r.text, "html.parser"), r.url
 
 
+def slot_open(s):
+    soup, _ = get_home(s)
+    card = soup.select_one("#instantCard")
+    until = int(card["data-instant-until"]) if card and card.get("data-instant-until") else 0
+    locked = "unlocks in" in (card.get_text(" ") if card else "")
+    return bool(soup.select_one("form#instantForm")) and not locked and until <= time.time()
+
+
+def gate():
+    """Cheap check used by the 5-minute schedule: is the posting slot open right now?"""
+    s = requests.Session()
+    s.headers["User-Agent"] = "Mozilla/5.0 (ss-poster)"
+    login(s)
+    ready = slot_open(s) or os.environ.get("DRY_RUN") == "1"
+    log("slot open:", ready)
+    out = os.environ.get("GITHUB_OUTPUT")
+    if out:
+        with open(out, "a") as fh:
+            fh.write(f"ready={'true' if ready else 'false'}\n")
+
+
 def wait_for_slot(s):
     while True:
         soup, _ = get_home(s)
@@ -71,7 +91,8 @@ def wait_for_slot(s):
             return
         wait = until - time.time() + 20
         if wait > MAX_WAIT:
-            raise SystemExit(f"Slot locked for {int(wait // 60)} more min - skipping quietly.")
+            log(f"Slot locked for {int(wait // 60)} more min - skipping quietly.")
+            sys.exit(0)
         log(f"Slot locked; sleeping {int(wait)}s")
         time.sleep(max(wait, 5))
 
@@ -337,6 +358,7 @@ def build_spec(c, imgs):
 
 
 def render(spec):
+    from playwright.sync_api import sync_playwright
     html = (HERE / "render.html").read_text(encoding="utf-8")
     with sync_playwright() as pw:
         ch = os.environ.get("PW_CHANNEL")
@@ -416,4 +438,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    gate() if "--check" in sys.argv else main()
