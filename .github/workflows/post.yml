@@ -1,0 +1,42 @@
+name: ss-poster
+
+on:
+  schedule:
+    # IST :06 and :36  ==  UTC :36 and :06.  Office hours only (IST ~09:00-19:00 => UTC 03:30-13:30)
+    - cron: "6,36 3-13 * * *"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Dry run (build image, do not post)"
+        type: boolean
+        default: true
+
+concurrency:
+  group: ss-poster
+  cancel-in-progress: false
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: playwright install --with-deps chromium
+      - run: sudo apt-get install -y fonts-noto-core fonts-noto-color-emoji fonts-indic
+      - name: Run poster
+        env:
+          SS_USER: ${{ secrets.SS_USER }}
+          SS_PASS: ${{ secrets.SS_PASS }}
+          DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run && '1' || '' }}
+        run: python poster.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: last-post
+          path: out/
+          if-no-files-found: ignore

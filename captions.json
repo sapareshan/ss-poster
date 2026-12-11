@@ -1,0 +1,78 @@
+{
+  "queue": [
+    {
+      "id": "riyaas-kali-camera",
+      "style": "speech",
+      "person": "Riyaas",
+      "b1": "Kali அண்ணா\ncamera-வோட வர்றாரு! 📸",
+      "b2": "நான் இங்க இல்ல…\nநான் இங்க இல்ல 🙈",
+      "bar1": "PLOT TWIST 😱",
+      "bar2": "இந்த photo-வே Instant ஆயிடுச்சு 😭",
+      "caption": "Kali அண்ணா கண்ணுல இருந்து யாருமே தப்பிக்க முடியாது 📸😂"
+    }
+  ],
+  "speech": [
+    {
+      "b1": "Instant time வந்தாச்சு!\nSmile பண்ணுங்க 📸",
+      "b2": "நான் ready இல்ல…\nஒரு நிமிஷம் 🙈",
+      "bar1": "PLOT TWIST 😱",
+      "bar2": "Camera ஏற்கனவே click பண்ணிடுச்சு 😭",
+      "caption": "{n}-க்கு Instant fever வந்தாச்சு 😂📸"
+    },
+    {
+      "b1": "இன்னைக்கு Leaderboard-ல\nயாரு முதல்ல? 🏆",
+      "b2": "நான் தான்…\nன்னு நினைக்கிறேன் 😅",
+      "bar1": "PLOT TWIST 😱",
+      "bar2": "Kali-யும் Mari-யும் முன்னாடி இருக்காங்க 😭",
+      "caption": "{n}, Leaderboard-ல இடம் பிடிக்க Instant போடுங்க 🏆😂"
+    },
+    {
+      "b1": "Tea break-ஆ?\nஇல்ல Instant break-ஆ? ☕",
+      "b2": "ரெண்டும் தான்…\nவிடமாட்டேன்! 😎",
+      "bar1": "PLOT TWIST 😱",
+      "bar2": "₹10 snacks-உம் சேர்ந்தாச்சு 😋",
+      "caption": "{n}-ஓட Tea + Instant combo 🔥☕😂"
+    },
+    {
+      "b1": "Secret Santa reveal\n19 Dec-ல! 🎅",
+      "b2": "யாரு என் Santa?\nதெரியலையே 🤔",
+      "bar1": "PLOT TWIST 😱",
+      "bar2": "உங்க Santa உங்க பக்கத்துலயே இருக்கு 😭",
+      "caption": "{n}-ஓட Santa யாரு? 19 Dec-ல தெரியும் 🎅😂"
+    }
+  ],
+  "mass": [
+    {
+      "sub": "THE INSTANT MACHINE",
+      "punch": "Instant போட்டா…\nLeaderboard அதிரும்! 🔥",
+      "caption": "{n} entry-ன்னா Leaderboard அதிரும் 🔥📸"
+    },
+    {
+      "sub": "TEA. SNACKS. INSTANTS.",
+      "punch": "Work-ம் நிக்காது…\nInstant-உம் நிக்காது! 😎",
+      "caption": "{n} Mass Mode ON 😎🔥"
+    },
+    {
+      "sub": "OFFICE LEGEND",
+      "punch": "இந்த Office-ல\nஒரே Legend இவங்கதான்! 💥",
+      "caption": "{n} - Office Legend 💥📸"
+    }
+  ],
+  "combo": [
+    {
+      "a": ["10:00 AM", "Work மும்முரமா போகுது 💻"],
+      "b": ["10:05 AM", "Instant notification வந்தாச்சு! 📸"],
+      "caption": "{n} & {m}: Instant notification வந்ததும் 😂"
+    },
+    {
+      "a": ["4:00 PM", "Tea வந்தாச்சு ☕"],
+      "b": ["4:01 PM", "Tea முடிஞ்சது… Instants ஆரம்பம்! 📸"],
+      "caption": "{n} & {m}: Tea time = Instant time ☕📸😂"
+    },
+    {
+      "a": ["Dec 18", "Reveal நாளுக்கு ஒரு நாள் தான் 🎅"],
+      "b": ["Dec 19", "Santa-வ கண்டுபிடிச்சாச்சு! 😲"],
+      "caption": "{n} & {m}: Reveal நாள் வர்றதுக்கு wait பண்றோம் 🎅😂"
+    }
+  ]
+}
