@@ -13,6 +13,7 @@ on:
 
 permissions:
   contents: write
+  actions: write
 
 concurrency:
   group: ss-poster
@@ -66,3 +67,17 @@ jobs:
           git config user.email "ss-poster@users.noreply.github.com"
           git add state.json || true
           git diff --cached --quiet || (git commit -m "state" && git push)
+
+      - name: Chain - start the next check in ~4 minutes (office hours only)
+        if: always() && env.DRY_RUN != '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          NOW=$(TZ=Asia/Kolkata date +%H%M); DAY=$(TZ=Asia/Kolkata date +%Y%m%d)
+          # keep chaining only 08:30-19:25 IST and until 13 Dec (protects free minutes); the cron trigger can restart it
+          if [ "$NOW" -ge 0830 ] && [ "$NOW" -le 1925 ] && [ "$DAY" -le 20261213 ]; then
+            sleep 240
+            gh workflow run post.yml -f dry_run=false
+          else
+            echo "outside chain window - stopping chain"
+          fi
