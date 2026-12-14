@@ -345,10 +345,20 @@ def plan(posts, avatars, data, state, ev=()):
                 "caption": t["caption"].replace("{n}", short),
                 "line": t["line"].replace("{n}", short).replace("{v}", str(tg["votes"])),
                 "badge": "INSTANT OF THE HOUR 🏆", "stamp": f"{tg['votes']} ❤️"}
+    cnt = {}
+    for q in posts:
+        cnt[q["name"]] = cnt.get(q["name"], 0) + 1
+
+    def claims(t):   # lines that talk about posting Instants must only go on people who actually post them
+        return bool(re.search(r"instant|leaderboard", json.dumps({k: v for k, v in t.items() if k != "when"},
+                                                                  ensure_ascii=False), re.I))
+
     if fam in ("bigtext", "bubbles"):
         fresh = [n for n in others if n not in last_people] or others
         p = random.choice(fresh)
         tpls = [t for t in data[fam] if when_ok(t, slot) and t["caption"] not in own] or data[fam]
+        if cnt.get(p, 0) < 1:
+            tpls = [t for t in tpls if not claims(t)] or [t for t in data[fam] if not claims(t)]
         spec_t = [t for t in tpls if slot in t.get("when", [])]   # prefer time-of-day fits
         t = random.choice(spec_t if spec_t and random.random() < 0.7 else tpls)
         return {"family": fam, "people": [p], "tpl": t, "caption": t["caption"].replace("{n}", p)}
@@ -373,7 +383,8 @@ def plan(posts, avatars, data, state, ev=()):
     if fam == "mass":
         fresh = [n for n in pool if n not in last_people] or pool
         p = random.choice(fresh)
-        t = random.choice(data["mass"])
+        ok = [t for t in data["mass"] if cnt.get(p, 0) >= 2 or not t.get("needs_posts")]
+        t = random.choice(ok)
         return {"family": fam, "people": [p], "tpl": t, "caption": t["caption"].format(n=p)}
     if fam == "wall":
         t = random.choice(data["wall"])

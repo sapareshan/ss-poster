@@ -234,12 +234,14 @@
   {
    "sub": "THE INSTANT MACHINE",
    "punch": "Instant போட்டா…\nLeaderboard அதிரும்! 🔥",
-   "caption": "{n} entry-ன்னா Leaderboard அதிரும் 🔥"
+   "caption": "{n} entry-ன்னா Leaderboard அதிரும் 🔥",
+   "needs_posts": true
   },
   {
    "sub": "TEA. SNACKS. INSTANTS.",
    "punch": "Work-உம் நிக்காது…\nInstant-உம் நிக்காது! 😎",
-   "caption": "{n} 😎🔥"
+   "caption": "{n} 😎🔥",
+   "needs_posts": true
   },
   {
    "sub": "OFFICE LEGEND",
