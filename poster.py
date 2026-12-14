@@ -74,7 +74,11 @@ def gate():
     s = requests.Session()
     s.headers["User-Agent"] = "Mozilla/5.0 (ss-poster)"
     login(s)
-    ready = slot_open(s) or os.environ.get("DRY_RUN") == "1"
+    import datetime as _d
+    ist = _d.datetime.utcnow() + _d.timedelta(hours=5, minutes=30)
+    office = 8.5 <= ist.hour + ist.minute / 60 <= 19.5
+    manual = os.environ.get("EVENT_NAME") == "workflow_dispatch"
+    ready = (office or manual) and slot_open(s) or os.environ.get("DRY_RUN") == "1"
     log("slot open:", ready)
     out = os.environ.get("GITHUB_OUTPUT")
     if out:

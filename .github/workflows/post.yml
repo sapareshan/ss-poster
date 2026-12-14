@@ -28,6 +28,7 @@ jobs:
       SS_PASS: ${{ secrets.SS_PASS }}
       CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
       CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+      EVENT_NAME: ${{ github.event_name }}
       DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run && '1' || '' }}
     steps:
       - uses: actions/checkout@v4
@@ -68,14 +69,14 @@ jobs:
           git add state.json || true
           git diff --cached --quiet || (git commit -m "state" && git push)
 
-      - name: Chain - start the next check in ~4 minutes (office hours only)
+      - name: Chain - start the next check in ~4 minutes (all day; posting itself is office hours only)
         if: always() && env.DRY_RUN != '1'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           NOW=$(TZ=Asia/Kolkata date +%H%M); DAY=$(TZ=Asia/Kolkata date +%Y%m%d)
           # keep chaining only 08:30-19:25 IST and until 19 Dec (protects free minutes); the cron trigger can restart it
-          if [ "$NOW" -ge 0830 ] && [ "$NOW" -le 1925 ] && [ "$DAY" -le 20261219 ]; then
+          if [ "$DAY" -le 20261219 ]; then
             sleep 240
             gh workflow run post.yml -f dry_run=false
           else
