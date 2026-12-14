@@ -24,9 +24,9 @@ MAX_WAIT = 25 * 60
 LEADERS = ("dinesh", "selva", "veera")          # respectful hero posts only
 PILLARS = ("mari", "mani", "madhu", "ashwin")   # hero / data cards only, no roasts
 IST = dt.timezone(dt.timedelta(hours=5, minutes=30))
-WEIGHTS = {"event": 4, "bigtext": 3, "bubbles": 3, "scene": 2.5, "mass": 1.5, "wall": 1.5, "vs": 1}
+WEIGHTS = {"event": 4, "bigtext": 3, "bubbles": 3, "scene": 2.5, "mass": 1.5, "wall": 1.5, "vs": 1, "reply": 3, "star": 1.5}
 SKIP = set()   # families that failed in this run; plan() avoids them on retry
-COOLDOWN = {"wall": 6, "vs": 8, "scene": 2}                  # min posts between repeats
+COOLDOWN = {"wall": 6, "vs": 8, "scene": 2, "star": 8}                  # min posts between repeats
 
 
 def log(*a):
@@ -116,13 +116,48 @@ def read_feed(s):
         by = f.select_one(".instant-by")
         name = by.select_one("b").get_text(strip=True)
         capel = f.select_one(".instant-cap")
+        im = f.select_one("img")
+        votes = sum(int(v.get_text(strip=True)) for v in f.select(".vote-n") if v.get_text(strip=True).isdigit())
         posts.append({"name": name, "caption": capel.get_text(strip=True) if capel else "",
-                      "age": age_minutes(by.select("span")[-1].get_text(" ", strip=True))})
+                      "age": age_minutes(by.select("span")[-1].get_text(" ", strip=True)),
+                      "id": f.get("data-instant-id"), "img": im.get("src") if im else None, "votes": votes})
         av = by.select_one(".avatar")
         m = re.search(r"url\(['\"]?([^'\")]+)", av.get("style", "")) if av else None
         if m and name not in avatars:
             avatars[name] = m.group(1).replace("&amp;", "&")
     return posts, avatars
+
+
+def fetch_post_image(s, url):
+    r = s.get(url, timeout=30)
+    r.raise_for_status()
+    mime = r.headers.get("content-type", "image/jpeg").split(";")[0]
+    if not mime.startswith("image/"):
+        raise RuntimeError("post image not an image")
+    return f"data:{mime};base64,{base64.b64encode(r.content).decode()}"
+
+
+BAD = re.compile(r"(?i)(idiot|stupid|fool|ugly|fat|die|kill|sex|http|www\.|@|பைத்தியம்|முட்டாள்|லூசு|குண்டு|கருப்பு)")
+
+
+def ai_line(tg, tier_name):
+    """Optional free AI one-liner about the post (Cloudflare Workers AI). Off unless AI_REPLY=1 and CF creds exist."""
+    if os.environ.get("AI_REPLY") != "1" or not have_cf() or tier_name == "respect":
+        return None
+    try:
+        hdr = {"Authorization": "Bearer " + os.environ["CF_API_TOKEN"]}
+        base = f"https://api.cloudflare.com/client/v4/accounts/{os.environ['CF_ACCOUNT_ID']}/ai/run/"
+        prompt = (f"Colleague {tg['name']} posted a photo with caption '{tg['caption']}' on an office feed. "
+                  "Write ONE short, warm, funny reaction in Tamil (Tamil script, max 8 words, one emoji). "
+                  "Never mock looks, family, health or private life. Output only the line.")
+        r = requests.post(base + "@cf/meta/llama-3.1-8b-instruct", headers=hdr, timeout=40,
+                          json={"messages": [{"role": "user", "content": prompt}], "max_tokens": 40})
+        txt = " ".join(r.json()["result"]["response"].strip().strip('"').split())
+        if 6 <= len(txt) <= 60 and not BAD.search(txt) and re.search(r"[\u0B80-\u0BFF]", txt):
+            return txt
+    except Exception as e:
+        log("ai_line skipped:", type(e).__name__)
+    return None
 
 
 def fetch_avatar(s, ref):
@@ -257,9 +292,21 @@ def plan(posts, avatars, data, state, ev=()):
     pool = [n for n in avatars if n.lower() != SELF.lower()]
     others = [n for n in pool if tier(n) == "other"]
 
+    used_ids = {r.get("photo") for r in recent[:40]}
+    fresh_posts = [p for p in posts if p.get("id") and p.get("img") and p["name"].lower() != SELF.lower()
+                   and f"i{p['id']}" not in used_ids and p["name"] in avatars]
+    replies = [p for p in fresh_posts if p["age"] <= 120]
+    stars = sorted([p for p in fresh_posts if p["age"] <= 360 and p["votes"] >= 3], key=lambda p: -p["votes"])
+    if DEMO:   # demo feed is old; relax freshness so the styles can be previewed
+        replies = fresh_posts
+        stars = sorted(fresh_posts, key=lambda p: -p["votes"])
     fams = {}
     for f, w in WEIGHTS.items():
         if f in SKIP:
+            continue
+        if f == "reply" and not replies:
+            continue
+        if f == "star" and not stars:
             continue
         if f in last_fams or since[f] < COOLDOWN.get(f, 0):
             continue
@@ -280,6 +327,24 @@ def plan(posts, avatars, data, state, ev=()):
         fams = {"bigtext": 1}
     fam = random.choices(list(fams), weights=list(fams.values()))[0]
 
+    if fam == "reply":
+        tg = replies[0]
+        pool_name = {"other": "fun", "pillar": "hero", "leader": "respect"}[tier(tg["name"])]
+        t = random.choice(data["reply"][pool_name])
+        short = tg["name"].split()[0]
+        line = t["line"].replace("{n}", short)
+        ai = ai_line(tg, pool_name)
+        return {"family": "reply", "people": [tg["name"]], "tpl": t, "target": tg, "photo": {"id": f"i{tg['id']}"},
+                "caption": t["caption"].replace("{n}", short), "line": ai or line,
+                "badge": f"↩ Reply to {short}", "stamp": "THUG LIFE 😎" if pool_name != "respect" else "RESPECT 🙏"}
+    if fam == "star":
+        tg = stars[0]
+        t = random.choice(data["star"])
+        short = tg["name"].split()[0]
+        return {"family": "star", "people": [tg["name"]], "tpl": t, "target": tg, "photo": {"id": f"i{tg['id']}"},
+                "caption": t["caption"].replace("{n}", short),
+                "line": t["line"].replace("{n}", short).replace("{v}", str(tg["votes"])),
+                "badge": "INSTANT OF THE HOUR 🏆", "stamp": f"{tg['votes']} ❤️"}
     if fam in ("bigtext", "bubbles"):
         fresh = [n for n in others if n not in last_people] or others
         p = random.choice(fresh)
@@ -343,6 +408,8 @@ def build_spec(c, imgs):
             else:
                 txt = " ".join(t["lines"]).replace("*", "")
             spec.update(style="subtitle", text=" ".join(txt.split()))
+    elif fam in ("reply", "star"):
+        spec.update(style="subtitle", text=c["line"], tag=c["badge"], stamp=c["stamp"], name=c["people"][0])
     elif fam == "speech":
         spec.update(b1=t["b1"], b2=t["b2"], bar1=t["bar1"], bar2=t["bar2"])
     elif fam == "scene":
@@ -435,6 +502,8 @@ def main():
             log("Family:", c["family"], "| People:", c["people"], "| Slot:", slot_now(), "\nCaption:", c["caption"])
             if c["family"] == "event":
                 imgs = [fetch_album_photo(c["photo"]["url"])]
+            elif c["family"] in ("reply", "star"):
+                imgs = [fetch_post_image(s, c["target"]["img"])]
             else:
                 imgs = [fetch_avatar(s, avatars[p]) for p in c["people"][:3 if c["family"] == "wall" else 2]]
             if c["family"] == "scene":

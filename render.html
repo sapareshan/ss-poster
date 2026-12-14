@@ -163,8 +163,9 @@ function comicBubble(x,y,w,text,size,tx,ty,tilt){
 function bubbles(img,s){
   photo(img,0,0,S,S,s.name,170);
   const g=ctx.createLinearGradient(0,0,0,S);g.addColorStop(0,'rgba(0,0,0,.25)');g.addColorStop(0.5,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.25)');ctx.fillStyle=g;ctx.fillRect(0,0,S,S);
-  comicBubble(40,50,600,s.b1,52,430,330,-2);
-  if(s.b2) comicBubble(430,700,610,s.b2,52,560,610,2);
+  // bubbles stay in the bottom third so they never cover the face (faces sit in the upper/middle of profile photos)
+  if(s.b2){comicBubble(28,735,500,s.b1,44,300,650,-2);comicBubble(552,800,500,s.b2,44,800,690,2);}
+  else comicBubble(200,770,680,s.b1,50,540,670,-1);
 }
 
 /* ---- Harsha-style data card: today's top posters ---- */
@@ -264,8 +265,9 @@ function scene(back,person,face,s){
 function subtitle(img,s){
   window.FY=0.3; photo(img,0,0,S,S,s.name,200); window.FY=null;
   let g=ctx.createLinearGradient(0,S*0.62,0,S);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.85)');ctx.fillStyle=g;ctx.fillRect(0,S*0.62,S,S*0.38);
-  ctx.font=`800 30px ${F}`;const tag='DM YEAR END 2025 🎉',tw=ctx.measureText(tag).width+44;
+  ctx.font=`800 30px ${F}`;const tag=s.tag||'DM YEAR END 2025 🎉',tw=ctx.measureText(tag).width+44;
   ctx.fillStyle='rgba(0,0,0,.6)';rr(36,36,tw,56,28);ctx.fill();ctx.fillStyle='#FFD93B';ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText(tag,58,64);
+  if(s.stamp){ctx.font=`900 34px ${F}`;const sw=ctx.measureText(s.stamp).width+48;ctx.fillStyle='rgba(255,217,59,.95)';rr(S-36-sw,36,sw,60,30);ctx.fill();ctx.fillStyle='#111';ctx.textAlign='left';ctx.fillText(s.stamp,S-36-sw+24,66);ctx.font=`800 30px ${F}`;}
   let size=62;ctx.font=`800 ${size}px ${F}`;
   while(blockHeight(s.text,S-120,size,800)>230&&size>38){size-=4;}
   const hh=blockHeight(s.text,S-120,size,800);

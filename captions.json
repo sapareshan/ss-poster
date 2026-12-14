@@ -1,443 +1,509 @@
 {
-  "queue": [
-    {
-      "id": "riyaas-kali-camera",
-      "style": "speech",
-      "person": "Riyaas",
-      "b1": "Kali அண்ணா\ncamera-வோட வர்றாரு! 📸",
-      "b2": "நான் இங்க இல்ல…\nநான் இங்க இல்ல 🙈",
-      "bar1": "PLOT TWIST 😱",
-      "bar2": "இந்த photo-வே Instant ஆயிடுச்சு 😭",
-      "caption": "Kali அண்ணா கண்ணுல இருந்து யாருமே தப்பிக்க முடியாது 📸😂"
-    }
-  ],
-  "bigtext": [
-    {
-      "lines": [
-        "இன்னைக்கு",
-        "*Tea*",
-        "யாரு",
-        "வாங்கித் தர்றது?"
-      ],
-      "caption": "☕😂",
-      "when": [
-        "tea",
-        "any"
-      ]
-    },
-    {
-      "lines": [
-        "Instant",
-        "*போடாம*",
-        "தூக்கமே",
-        "வரல…"
-      ],
-      "caption": "😴📸",
-      "when": [
-        "any"
-      ]
-    },
-    {
-      "lines": [
-        "ஒரே ஒரு",
-        "*Instant*",
-        "தான்னு",
-        "சொன்னேன்…"
-      ],
-      "caption": "அது எப்பவுமே ஒண்ணோட நிக்காது 😅",
-      "when": [
-        "any"
-      ]
-    },
-    {
-      "lines": [
-        "*Santa*",
-        "யாருன்னு",
-        "தெரியாம",
-        "மண்டை",
-        "காயுது!"
-      ],
-      "caption": "19 Dec வரைக்கும் wait பண்ணுவோம் 🎅",
-      "when": [
-        "any"
-      ]
-    },
-    {
-      "lines": [
-        "Leaderboard-ல",
-        "*முதல்ல*",
-        "நான் தான்…",
-        "கனவுல 😎"
-      ],
-      "caption": "கனவு காணுறதுல தப்பில்ல 😂",
-      "when": [
-        "any"
-      ]
-    },
-    {
-      "lines": [
-        "சாப்பாடு",
-        "*Time*",
-        "ஆச்சு!",
-        "Instant",
-        "அப்புறம் 😋"
-      ],
-      "caption": "🍛😂",
-      "when": [
-        "lunch"
-      ]
-    },
-    {
-      "lines": [
-        "Good",
-        "*Morning*",
-        "எல்லாருக்கும்!",
-        "இன்னைக்கும்",
-        "Instants ரெடி 📸"
-      ],
-      "caption": "Good morning 🌞",
-      "when": [
-        "morning"
-      ]
-    },
-    {
-      "lines": [
-        "Evening",
-        "*Tea*",
-        "ரெடி…",
-        "Snacks",
-        "எங்க? 😋"
-      ],
-      "caption": "☕😋",
-      "when": [
-        "tea"
-      ]
-    },
-    {
-      "lines": [
-        "Work",
-        "நிறைய",
-        "இருக்கு…",
-        "ஆனா",
-        "*Instant*",
-        "முக்கியம்!"
-      ],
-      "caption": "Priority set 😎",
-      "when": [
-        "any"
-      ]
-    },
-    {
-      "lines": [
-        "இன்னைக்கு",
-        "*வேலை*",
-        "முடிஞ்சது",
-        "பாஸ்!",
-        "🏁"
-      ],
-      "caption": "Bye bye, நாளைக்கு பாக்கலாம் 👋",
-      "when": [
-        "evening"
-      ]
-    }
-  ],
-  "bubbles": [
-    {
-      "b1": "இன்னும் ஒரு\nInstant போடலாமா? 🤔",
-      "b2": "போடு போடு…\nLeaderboard காத்துட்டு இருக்கு 😎",
-      "caption": "😂📸",
-      "when": [
-        "any"
-      ]
-    },
-    {
-      "b1": "Tea வந்தாச்சா? ☕",
-      "b2": "வந்தாச்சு…\nஅப்புறம் Instant 📸",
-      "caption": "Tea + Instant = Perfect combo 😋",
-      "when": [
-        "tea"
-      ]
-    },
-    {
-      "b1": "இன்னைக்கு\nவேலை நிறைய…",
-      "b2": "ஆனா Instant\nமறக்க மாட்டேன் 😎",
-      "caption": "Priorities 😂",
-      "when": [
-        "any"
-      ]
-    },
-    {
-      "b1": "Secret Santa\nயாரா இருக்கும்? 🎅",
-      "b2": "19 Dec வரை\nபொறுமை… பொறுமை 😅",
-      "caption": "🎅😂",
-      "when": [
-        "any"
-      ]
-    },
-    {
-      "b1": "சாப்பிட\nபோலாமா? 🍛",
-      "b2": "Instant போட்டுட்டு\nபோலாம் 😋",
-      "caption": "Lunch time 🍛",
-      "when": [
-        "lunch"
-      ]
-    },
-    {
-      "b1": "Good morning\nடீம்! 🌞",
-      "b2": "இன்னைக்கும்\nInstants தொடரும் 📸",
-      "caption": "Good morning 🌞",
-      "when": [
-        "morning"
-      ]
-    },
-    {
-      "b1": "என்ன பாக்குறீங்க?\nCamera-வா? 📸",
-      "b2": "சிரிச்சிட்டேன்…\nஇப்போ போதுமா? 😁",
-      "caption": "📸😁",
-      "when": [
-        "any"
-      ]
-    }
-  ],
-  "wall": [
-    {
-      "title": "INSTANT WALL",
-      "note": "{a} முன்னாடி… மத்தவங்க துரத்திட்டு வர்றாங்க 😂🔥",
-      "caption": "Instant Wall update 🏆"
-    },
-    {
-      "title": "INSTANT WALL",
-      "note": "Top 3-ல இடம் பிடிக்க இன்னும் வாய்ப்பு இருக்கு 😎",
-      "caption": "🏆🔥"
-    },
-    {
-      "title": "INSTANT WALL",
-      "note": "Leaderboard சூடு பிடிக்குது 🔥",
-      "caption": "Leaderboard சூடு பிடிக்குது 🔥 {a} முன்னாடி"
-    }
-  ],
-  "vs": [
-    {
-      "note": "இந்த சண்டை 19 Dec வரை ஓயாது 😎🔥",
-      "caption": "{a} vs {b} 🔥"
-    },
-    {
-      "note": "Leaderboard சண்டை தொடருது! 🔥",
-      "caption": "{a} vs {b} - சண்டை தொடருது 😂"
-    },
-    {
-      "note": "ரெண்டு பேருமே விடமாட்டாங்க 😂📸",
-      "caption": "{a} 🆚 {b}"
-    }
-  ],
-  "mass": [
-    {
-      "sub": "THE INSTANT MACHINE",
-      "punch": "Instant போட்டா…\nLeaderboard அதிரும்! 🔥",
-      "caption": "{n} entry-ன்னா Leaderboard அதிரும் 🔥"
-    },
-    {
-      "sub": "TEA. SNACKS. INSTANTS.",
-      "punch": "Work-உம் நிக்காது…\nInstant-உம் நிக்காது! 😎",
-      "caption": "{n} 😎🔥"
-    },
-    {
-      "sub": "OFFICE LEGEND",
-      "punch": "இந்த Office-ல\nஇவங்கதான் Legend! 💥",
-      "caption": "{n} - Office Legend 💥"
-    }
-  ],
-  "scene": [
-    {
-      "prompt": "Wide cinematic photo of a rustic South Indian roadside tea stall at golden hour, steaming tea glasses on the counter, glass jars of snacks, warm bokeh lights, empty foreground, no people, photorealistic",
-      "title": "TEA BREAK",
-      "sub": "Instant Special ☕",
-      "caption": "☕📸",
-      "when": [
-        "tea",
-        "any"
-      ]
-    },
-    {
-      "prompt": "Cinematic photo of an Indian city street in heavy rain at dusk, wet road reflections, dark storm clouds with lightning, moody blue and orange lights, empty foreground, no people, photorealistic",
-      "title": "மழை பெஞ்சாலும்",
-      "sub": "Instant நிக்காது! 🌧️",
-      "caption": "இடி மழையிலும் Instant 🌧️📸",
-      "when": [
-        "any"
-      ]
-    },
-    {
-      "prompt": "Cozy festive office desk decorated for Christmas with a small tree, string lights and wrapped gift boxes, warm glow, empty foreground, no people, photorealistic",
-      "title": "SECRET SANTA",
-      "sub": "Reveal: 19 DEC 🎅",
-      "caption": "🎅🎁",
-      "when": [
-        "any"
-      ]
-    },
-    {
-      "prompt": "Cricket stadium at night under bright floodlights, blurred cheering crowd, green pitch, dramatic lighting, no players visible, photorealistic",
-      "title": "FINAL MATCH",
-      "sub": "Leaderboard Edition 🏆",
-      "caption": "🏏🏆😂",
-      "when": [
-        "any"
-      ]
-    },
-    {
-      "prompt": "Empty scenic mountain road in South India at sunrise with mist and green hills, cinematic, photorealistic, no people",
-      "title": "GOOD MORNING",
-      "sub": "Instants ரெடி 📸",
-      "caption": "Good morning 🌞",
-      "when": [
-        "morning"
-      ]
-    },
-    {
-      "prompt": "Modern design agency office at night, rows of desks with glowing monitors, soft blue light, empty room, no people, photorealistic",
-      "title": "NIGHT SHIFT",
-      "sub": "Work நிக்காது 💻",
-      "caption": "💻🌙",
-      "when": [
-        "evening"
-      ]
-    },
-    {
-      "prompt": "Top-down photo of a South Indian meal on a banana leaf with rice, sambar and curries, warm light, no people, photorealistic",
-      "title": "LUNCH BREAK",
-      "sub": "Instant அப்புறம் 🍛",
-      "caption": "🍛😂",
-      "when": [
-        "lunch"
-      ]
-    }
-  ],
-  "event": {
-    "fun": [
-      {
-        "kind": "subtitle",
-        "text": "ஆஹா… ஆரம்பிச்சிட்டாங்கய்யா… ஆரம்பிச்சிட்டாங்க!",
-        "caption": "😂"
-      },
-      {
-        "kind": "subtitle",
-        "text": "ஒரு தடவை Instant போட்டா… நூறு தடவை போட்ட மாதிரி!",
-        "caption": "🔥😂"
-      },
-      {
-        "kind": "subtitle",
-        "text": "என்ன கொடுமை சார் இது… Leaderboard-ல நான் இல்லையே!",
-        "caption": "{n} 😅"
-      },
-      {
-        "kind": "subtitle",
-        "text": "Camera எங்க இருந்தாலும்… நான் ready!",
-        "caption": "📸😎"
-      },
-      {
-        "kind": "subtitle",
-        "text": "ஒரே ஒரு Photo… ஊரே பேசுது!",
-        "caption": "Year End Event நினைவுகள் 🎉"
-      },
-      {
-        "kind": "subtitle",
-        "text": "இந்த Smile-க்கு Full marks!",
-        "caption": "😁📸"
-      },
-      {
-        "kind": "bubbles",
-        "b1": "Event முடிஞ்சாலும்…\nPhoto நிக்காது! 📸",
-        "b2": "Instant-ஆ மாறிடுச்சு 😎",
-        "caption": "{n} 🎉"
-      },
-      {
-        "kind": "bubbles",
-        "b1": "இந்த Photo எப்போ\nஎடுத்தாங்க? 🤔",
-        "b2": "Kali அண்ணா கண்ணுல\nஎல்லாமே படுது 😂",
-        "caption": "📸😂"
-      },
-      {
-        "kind": "bubbles",
-        "b1": "அன்னைக்கு Event…\nஇன்னைக்கு Instant! 🎉",
-        "b2": "Memories never die 😎",
-        "caption": "🎉📸"
-      },
-      {
-        "kind": "bigtext",
-        "lines": [
-          "Event-ல",
-          "*நான்* தான்",
-          "Hero!",
-          "😎"
-        ],
-        "caption": "{n} Mass 😎"
-      },
-      {
-        "kind": "bigtext",
-        "lines": [
-          "இந்த",
-          "*Photo*",
-          "Viral",
-          "ஆகும்! 🔥"
-        ],
-        "caption": "🔥📸"
-      },
-      {
-        "kind": "plain",
-        "caption": "Year End Event 2025 🎉📸"
-      }
-    ],
-    "hero": [
-      {
-        "kind": "subtitle",
-        "text": "இவங்க வந்தாலே Event Hit!",
-        "caption": "{n} 🔥"
-      },
-      {
-        "kind": "subtitle",
-        "text": "Mass entry… Class performance! 😎",
-        "caption": "{n} 😎🔥"
-      },
-      {
-        "kind": "bigtext",
-        "lines": [
-          "*Event*",
-          "Hero",
-          "Entry! 🔥"
-        ],
-        "caption": "{n} 🔥"
-      },
-      {
-        "kind": "bubbles",
-        "b1": "Event-னா நான்\nthere-ல இருப்பேன்! 😎",
-        "b2": "Photo-வும் ready 📸",
-        "caption": "{n} 😎"
-      },
-      {
-        "kind": "plain",
-        "caption": "Year End Event 2025 🎉📸"
-      }
-    ],
-    "respect": [
-      {
-        "kind": "subtitle",
-        "text": "Leader-னா இவங்கதான்! 🙌",
-        "caption": "{n} 🙌"
-      },
-      {
-        "kind": "bigtext",
-        "lines": [
-          "*Boss*",
-          "Mode",
-          "ON 😎"
-        ],
-        "caption": "{n} 😎"
-      },
-      {
-        "kind": "plain",
-        "caption": "Year End Event 2025 🎉"
-      }
-    ]
+ "queue": [
+  {
+   "id": "riyaas-kali-camera",
+   "style": "speech",
+   "person": "Riyaas",
+   "b1": "Kali அண்ணா\ncamera-வோட வர்றாரு! 📸",
+   "b2": "நான் இங்க இல்ல…\nநான் இங்க இல்ல 🙈",
+   "bar1": "PLOT TWIST 😱",
+   "bar2": "இந்த photo-வே Instant ஆயிடுச்சு 😭",
+   "caption": "Kali அண்ணா கண்ணுல இருந்து யாருமே தப்பிக்க முடியாது 📸😂"
   }
+ ],
+ "bigtext": [
+  {
+   "lines": [
+    "இன்னைக்கு",
+    "*Tea*",
+    "யாரு",
+    "வாங்கித் தர்றது?"
+   ],
+   "caption": "☕😂",
+   "when": [
+    "tea",
+    "any"
+   ]
+  },
+  {
+   "lines": [
+    "Instant",
+    "*போடாம*",
+    "தூக்கமே",
+    "வரல…"
+   ],
+   "caption": "😴📸",
+   "when": [
+    "any"
+   ]
+  },
+  {
+   "lines": [
+    "ஒரே ஒரு",
+    "*Instant*",
+    "தான்னு",
+    "சொன்னேன்…"
+   ],
+   "caption": "அது எப்பவுமே ஒண்ணோட நிக்காது 😅",
+   "when": [
+    "any"
+   ]
+  },
+  {
+   "lines": [
+    "*Santa*",
+    "யாருன்னு",
+    "தெரியாம",
+    "மண்டை",
+    "காயுது!"
+   ],
+   "caption": "19 Dec வரைக்கும் wait பண்ணுவோம் 🎅",
+   "when": [
+    "any"
+   ]
+  },
+  {
+   "lines": [
+    "Leaderboard-ல",
+    "*முதல்ல*",
+    "நான் தான்…",
+    "கனவுல 😎"
+   ],
+   "caption": "கனவு காணுறதுல தப்பில்ல 😂",
+   "when": [
+    "any"
+   ]
+  },
+  {
+   "lines": [
+    "சாப்பாடு",
+    "*Time*",
+    "ஆச்சு!",
+    "Instant",
+    "அப்புறம் 😋"
+   ],
+   "caption": "🍛😂",
+   "when": [
+    "lunch"
+   ]
+  },
+  {
+   "lines": [
+    "Good",
+    "*Morning*",
+    "எல்லாருக்கும்!",
+    "இன்னைக்கும்",
+    "Instants ரெடி 📸"
+   ],
+   "caption": "Good morning 🌞",
+   "when": [
+    "morning"
+   ]
+  },
+  {
+   "lines": [
+    "Evening",
+    "*Tea*",
+    "ரெடி…",
+    "Snacks",
+    "எங்க? 😋"
+   ],
+   "caption": "☕😋",
+   "when": [
+    "tea"
+   ]
+  },
+  {
+   "lines": [
+    "Work",
+    "நிறைய",
+    "இருக்கு…",
+    "ஆனா",
+    "*Instant*",
+    "முக்கியம்!"
+   ],
+   "caption": "Priority set 😎",
+   "when": [
+    "any"
+   ]
+  },
+  {
+   "lines": [
+    "இன்னைக்கு",
+    "*வேலை*",
+    "முடிஞ்சது",
+    "பாஸ்!",
+    "🏁"
+   ],
+   "caption": "Bye bye, நாளைக்கு பாக்கலாம் 👋",
+   "when": [
+    "evening"
+   ]
+  }
+ ],
+ "bubbles": [
+  {
+   "b1": "இன்னும் ஒரு\nInstant போடலாமா? 🤔",
+   "b2": "போடு போடு…\nLeaderboard காத்துட்டு இருக்கு 😎",
+   "caption": "😂📸",
+   "when": [
+    "any"
+   ]
+  },
+  {
+   "b1": "Tea வந்தாச்சா? ☕",
+   "b2": "வந்தாச்சு…\nஅப்புறம் Instant 📸",
+   "caption": "Tea + Instant = Perfect combo 😋",
+   "when": [
+    "tea"
+   ]
+  },
+  {
+   "b1": "இன்னைக்கு\nவேலை நிறைய…",
+   "b2": "ஆனா Instant\nமறக்க மாட்டேன் 😎",
+   "caption": "Priorities 😂",
+   "when": [
+    "any"
+   ]
+  },
+  {
+   "b1": "Secret Santa\nயாரா இருக்கும்? 🎅",
+   "b2": "19 Dec வரை\nபொறுமை… பொறுமை 😅",
+   "caption": "🎅😂",
+   "when": [
+    "any"
+   ]
+  },
+  {
+   "b1": "சாப்பிட\nபோலாமா? 🍛",
+   "b2": "Instant போட்டுட்டு\nபோலாம் 😋",
+   "caption": "Lunch time 🍛",
+   "when": [
+    "lunch"
+   ]
+  },
+  {
+   "b1": "Good morning\nடீம்! 🌞",
+   "b2": "இன்னைக்கும்\nInstants தொடரும் 📸",
+   "caption": "Good morning 🌞",
+   "when": [
+    "morning"
+   ]
+  },
+  {
+   "b1": "என்ன பாக்குறீங்க?\nCamera-வா? 📸",
+   "b2": "சிரிச்சிட்டேன்…\nஇப்போ போதுமா? 😁",
+   "caption": "📸😁",
+   "when": [
+    "any"
+   ]
+  }
+ ],
+ "wall": [
+  {
+   "title": "INSTANT WALL",
+   "note": "{a} முன்னாடி… மத்தவங்க துரத்திட்டு வர்றாங்க 😂🔥",
+   "caption": "Instant Wall update 🏆"
+  },
+  {
+   "title": "INSTANT WALL",
+   "note": "Top 3-ல இடம் பிடிக்க இன்னும் வாய்ப்பு இருக்கு 😎",
+   "caption": "🏆🔥"
+  },
+  {
+   "title": "INSTANT WALL",
+   "note": "Leaderboard சூடு பிடிக்குது 🔥",
+   "caption": "Leaderboard சூடு பிடிக்குது 🔥 {a} முன்னாடி"
+  }
+ ],
+ "vs": [
+  {
+   "note": "இந்த சண்டை 19 Dec வரை ஓயாது 😎🔥",
+   "caption": "{a} vs {b} 🔥"
+  },
+  {
+   "note": "Leaderboard சண்டை தொடருது! 🔥",
+   "caption": "{a} vs {b} - சண்டை தொடருது 😂"
+  },
+  {
+   "note": "ரெண்டு பேருமே விடமாட்டாங்க 😂📸",
+   "caption": "{a} 🆚 {b}"
+  }
+ ],
+ "mass": [
+  {
+   "sub": "THE INSTANT MACHINE",
+   "punch": "Instant போட்டா…\nLeaderboard அதிரும்! 🔥",
+   "caption": "{n} entry-ன்னா Leaderboard அதிரும் 🔥"
+  },
+  {
+   "sub": "TEA. SNACKS. INSTANTS.",
+   "punch": "Work-உம் நிக்காது…\nInstant-உம் நிக்காது! 😎",
+   "caption": "{n} 😎🔥"
+  },
+  {
+   "sub": "OFFICE LEGEND",
+   "punch": "இந்த Office-ல\nஇவங்கதான் Legend! 💥",
+   "caption": "{n} - Office Legend 💥"
+  }
+ ],
+ "scene": [
+  {
+   "prompt": "Wide cinematic photo of a rustic South Indian roadside tea stall at golden hour, steaming tea glasses on the counter, glass jars of snacks, warm bokeh lights, empty foreground, no people, photorealistic",
+   "title": "TEA BREAK",
+   "sub": "Instant Special ☕",
+   "caption": "☕📸",
+   "when": [
+    "tea",
+    "any"
+   ]
+  },
+  {
+   "prompt": "Cinematic photo of an Indian city street in heavy rain at dusk, wet road reflections, dark storm clouds with lightning, moody blue and orange lights, empty foreground, no people, photorealistic",
+   "title": "மழை பெஞ்சாலும்",
+   "sub": "Instant நிக்காது! 🌧️",
+   "caption": "இடி மழையிலும் Instant 🌧️📸",
+   "when": [
+    "any"
+   ]
+  },
+  {
+   "prompt": "Cozy festive office desk decorated for Christmas with a small tree, string lights and wrapped gift boxes, warm glow, empty foreground, no people, photorealistic",
+   "title": "SECRET SANTA",
+   "sub": "Reveal: 19 DEC 🎅",
+   "caption": "🎅🎁",
+   "when": [
+    "any"
+   ]
+  },
+  {
+   "prompt": "Cricket stadium at night under bright floodlights, blurred cheering crowd, green pitch, dramatic lighting, no players visible, photorealistic",
+   "title": "FINAL MATCH",
+   "sub": "Leaderboard Edition 🏆",
+   "caption": "🏏🏆😂",
+   "when": [
+    "any"
+   ]
+  },
+  {
+   "prompt": "Empty scenic mountain road in South India at sunrise with mist and green hills, cinematic, photorealistic, no people",
+   "title": "GOOD MORNING",
+   "sub": "Instants ரெடி 📸",
+   "caption": "Good morning 🌞",
+   "when": [
+    "morning"
+   ]
+  },
+  {
+   "prompt": "Modern design agency office at night, rows of desks with glowing monitors, soft blue light, empty room, no people, photorealistic",
+   "title": "NIGHT SHIFT",
+   "sub": "Work நிக்காது 💻",
+   "caption": "💻🌙",
+   "when": [
+    "evening"
+   ]
+  },
+  {
+   "prompt": "Top-down photo of a South Indian meal on a banana leaf with rice, sambar and curries, warm light, no people, photorealistic",
+   "title": "LUNCH BREAK",
+   "sub": "Instant அப்புறம் 🍛",
+   "caption": "🍛😂",
+   "when": [
+    "lunch"
+   ]
+  }
+ ],
+ "event": {
+  "fun": [
+   {
+    "kind": "subtitle",
+    "text": "ஆஹா… ஆரம்பிச்சிட்டாங்கய்யா… ஆரம்பிச்சிட்டாங்க!",
+    "caption": "😂"
+   },
+   {
+    "kind": "subtitle",
+    "text": "ஒரு தடவை Instant போட்டா… நூறு தடவை போட்ட மாதிரி!",
+    "caption": "🔥😂"
+   },
+   {
+    "kind": "subtitle",
+    "text": "என்ன கொடுமை சார் இது… Leaderboard-ல நான் இல்லையே!",
+    "caption": "{n} 😅"
+   },
+   {
+    "kind": "subtitle",
+    "text": "Camera எங்க இருந்தாலும்… நான் ready!",
+    "caption": "📸😎"
+   },
+   {
+    "kind": "subtitle",
+    "text": "ஒரே ஒரு Photo… ஊரே பேசுது!",
+    "caption": "Year End Event நினைவுகள் 🎉"
+   },
+   {
+    "kind": "subtitle",
+    "text": "இந்த Smile-க்கு Full marks!",
+    "caption": "😁📸"
+   },
+   {
+    "kind": "bubbles",
+    "b1": "Event முடிஞ்சாலும்…\nPhoto நிக்காது! 📸",
+    "b2": "Instant-ஆ மாறிடுச்சு 😎",
+    "caption": "{n} 🎉"
+   },
+   {
+    "kind": "bubbles",
+    "b1": "இந்த Photo எப்போ\nஎடுத்தாங்க? 🤔",
+    "b2": "Kali அண்ணா கண்ணுல\nஎல்லாமே படுது 😂",
+    "caption": "📸😂"
+   },
+   {
+    "kind": "bubbles",
+    "b1": "அன்னைக்கு Event…\nஇன்னைக்கு Instant! 🎉",
+    "b2": "Memories never die 😎",
+    "caption": "🎉📸"
+   },
+   {
+    "kind": "bigtext",
+    "lines": [
+     "Event-ல",
+     "*நான்* தான்",
+     "Hero!",
+     "😎"
+    ],
+    "caption": "{n} Mass 😎"
+   },
+   {
+    "kind": "bigtext",
+    "lines": [
+     "இந்த",
+     "*Photo*",
+     "Viral",
+     "ஆகும்! 🔥"
+    ],
+    "caption": "🔥📸"
+   },
+   {
+    "kind": "plain",
+    "caption": "Year End Event 2025 🎉📸"
+   }
+  ],
+  "hero": [
+   {
+    "kind": "subtitle",
+    "text": "இவங்க வந்தாலே Event Hit!",
+    "caption": "{n} 🔥"
+   },
+   {
+    "kind": "subtitle",
+    "text": "Mass entry… Class performance! 😎",
+    "caption": "{n} 😎🔥"
+   },
+   {
+    "kind": "bigtext",
+    "lines": [
+     "*Event*",
+     "Hero",
+     "Entry! 🔥"
+    ],
+    "caption": "{n} 🔥"
+   },
+   {
+    "kind": "bubbles",
+    "b1": "Event-னா நான்\nthere-ல இருப்பேன்! 😎",
+    "b2": "Photo-வும் ready 📸",
+    "caption": "{n} 😎"
+   },
+   {
+    "kind": "plain",
+    "caption": "Year End Event 2025 🎉📸"
+   }
+  ],
+  "respect": [
+   {
+    "kind": "subtitle",
+    "text": "Leader-னா இவங்கதான்! 🙌",
+    "caption": "{n} 🙌"
+   },
+   {
+    "kind": "bigtext",
+    "lines": [
+     "*Boss*",
+     "Mode",
+     "ON 😎"
+    ],
+    "caption": "{n} 😎"
+   },
+   {
+    "kind": "plain",
+    "caption": "Year End Event 2025 🎉"
+   }
+  ]
+ },
+ "reply": {
+  "fun": [
+   {
+    "caption": "{n} போட்ட Instant-க்கு நம்ம reply 😎🔥",
+    "line": "ஆஹா… {n} கலக்கிட்டீங்க! 😎"
+   },
+   {
+    "caption": "{n} Instant-க்கு Thug Life reply 😎",
+    "line": "இது தான் Instant-னு சொல்லுவாங்க! 🔥"
+   },
+   {
+    "caption": "Reply to {n} 😂",
+    "line": "இந்த Instant-க்கு 10/10 😂"
+   },
+   {
+    "caption": "{n} Instant பாத்து நாங்க 😍",
+    "line": "இதுக்கு தான் waiting-ஆ இருந்தோம்! 😍"
+   },
+   {
+    "caption": "Feed அதிருது {n}! 🔥",
+    "line": "Feed-ஏ அதிருது போங்க! 🔥"
+   },
+   {
+    "caption": "{n} 😎 Thug Life unlocked",
+    "line": "Thug Life அன்லாக்ட்! 😎"
+   }
+  ],
+  "hero": [
+   {
+    "caption": "{n} Instant = Hit 🔥",
+    "line": "Hero போட்டா Hit தான்! 🔥"
+   },
+   {
+    "caption": "Reply to {n} 😎🔥",
+    "line": "Legend never misses! 😎"
+   },
+   {
+    "caption": "{n} வந்தா Mass தான் 🔥",
+    "line": "Mass Instant! Class Reply! 🔥"
+   }
+  ],
+  "respect": [
+   {
+    "caption": "{n} Instant-க்கு மரியாதையோட reply 🙏",
+    "line": "Leader post-னா தனி மரியாதை! 🙌"
+   },
+   {
+    "caption": "Boss Instant 🙏🔥",
+    "line": "சூப்பர்! Boss Mode ON 😎"
+   },
+   {
+    "caption": "{n} கலக்கல் 👏",
+    "line": "Feed-க்கே பெருமை! 👏"
+   }
+  ]
+ },
+ "star": [
+  {
+   "caption": "இந்த நேரத்தின் Star Instant 🏆 {n}!",
+   "line": "{n} Instant-க்கு {v} ❤️ — Star of the Hour! 🏆"
+  },
+  {
+   "caption": "Instant of the Hour 🏆 {n}",
+   "line": "Feed-ஐ அதிர வச்சது {n} தான்! 🔥"
+  }
+ ]
 }
