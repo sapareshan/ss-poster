@@ -25,6 +25,7 @@ LEADERS = ("dinesh", "selva", "veera")          # respectful hero posts only
 PILLARS = ("mari", "mani", "madhu", "ashwin")   # hero / data cards only, no roasts
 IST = dt.timezone(dt.timedelta(hours=5, minutes=30))
 WEIGHTS = {"event": 4, "bigtext": 3, "bubbles": 3, "scene": 2.5, "mass": 1.5, "wall": 1.5, "vs": 1, "reply": 3, "star": 1.5}
+RAW_ONLY = True   # Dinesh notice: only original, unedited photos. No AI, no overlays, no memes.
 SKIP = set()   # families that failed in this run; plan() avoids them on retry
 COOLDOWN = {"wall": 6, "vs": 8, "scene": 2, "star": 8}                  # min posts between repeats
 
@@ -279,11 +280,24 @@ def when_ok(item, slot):
 def plan(posts, avatars, data, state, ev=()):
     own = [p["caption"] for p in posts if p["name"].lower() == SELF.lower()]
     fs = os.environ.get("FORCE_STYLE")
-    if not fs and "speech" not in SKIP:
+    if not fs and "speech" not in SKIP and not RAW_ONLY:
         for q in data["queue"]:
             if q["caption"] not in own and q["person"] in avatars:
                 return {"family": "speech", "people": [q["person"]], "tpl": q, "caption": q["caption"]}
     recent = state["recent"]
+    if RAW_ONLY:
+        used = {r.get("photo") for r in recent[:10]}
+        lp = {p for r in recent[:4] for p in r["people"]}
+        cands = [x for x in ev if x["id"] not in used]
+        cands = [x for x in cands if x["person"] not in lp] or cands
+        if not cands:
+            return None
+        ph = random.choice(cands)
+        pool_name = {"other": "fun", "pillar": "hero", "leader": "respect"}[tier_full(ph["person"])]
+        short = ph["person"].split()[0]
+        cap = random.choice([x for x in data["raw"][pool_name] if x.replace("{n}", short) not in own]
+                            or data["raw"][pool_name]).replace("{n}", short)
+        return {"family": "event", "people": [ph["person"]], "tpl": {"kind": "raw"}, "photo": ph, "caption": cap, "raw": True}
     last_fams = [r["family"] for r in recent[:3]]
     last_people = {p for r in recent[:5] for p in r["people"]}
     since = {f: next((i for i, r in enumerate(recent) if r["family"] == f), 99) for f in WEIGHTS}
@@ -510,6 +524,9 @@ def main():
         try:
             ev = event_photos()
             c = plan(posts, avatars, data, state, ev)
+            if c is None:
+                log("No unused original photos available - skipping this slot (never posting edited images).")
+                return
             log("Family:", c["family"], "| People:", c["people"], "| Slot:", slot_now(), "\nCaption:", c["caption"])
             if c["family"] == "event":
                 imgs = [fetch_album_photo(c["photo"]["url"])]
@@ -523,7 +540,13 @@ def main():
                 log("scene: backdrop", "ok" if c["back"] else "MISSING", "| cutout", "ok" if c["person"] else "fallback oval")
                 if not c["back"] and not DEMO:
                     raise RuntimeError("backdrop generation failed")
-            jpg = render(build_spec(c, imgs))
+            if c.get("raw"):
+                raw = requests.get(c["photo"]["url"] + "=w1600", timeout=60).content
+                if raw[:2] != b"\xff\xd8":
+                    raise RuntimeError("original photo is not a JPEG")
+                jpg = raw
+            else:
+                jpg = render(build_spec(c, imgs))
             break
         except Exception as e:
             log(f"attempt {attempt + 1} failed ({type(e).__name__}: {str(e)[:100]}) - trying another style")

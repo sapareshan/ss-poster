@@ -507,5 +507,31 @@
    "caption": "Instant of the Hour 🏆 {n}",
    "line": "Feed-ஐ அதிர வச்சது {n} தான்! 🔥"
   }
- ]
+ ],
+ "raw": {
+  "fun": [
+   "{n} 😁📸",
+   "{n} - Event vibes 🎉",
+   "Year End Event 2025 🎉📸",
+   "{n} சிரிப்பு தான் highlight 😄",
+   "Memories 📸❤️",
+   "{n} entry 😎",
+   "Event-ல {n} 😍📸",
+   "{n} 😂 Candid moment"
+  ],
+  "hero": [
+   "{n} 😎🔥 Event Hero",
+   "Mass entry - {n} 🔥",
+   "Legend {n} 😎📸",
+   "{n} வந்தா Mass தான் 🔥",
+   "Year End Event 🎉 {n} 😎"
+  ],
+  "respect": [
+   "Leader-னா இவங்கதான் 🙌",
+   "{n} 🙏📸",
+   "Year End Event 2025 🎉🙏",
+   "Boss Mode ON 😎",
+   "{n} 🙌 மரியாதை 🙏"
+  ]
+ }
 }
