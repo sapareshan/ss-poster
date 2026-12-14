@@ -74,8 +74,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           NOW=$(TZ=Asia/Kolkata date +%H%M); DAY=$(TZ=Asia/Kolkata date +%Y%m%d)
-          # keep chaining only 08:30-19:25 IST and until 13 Dec (protects free minutes); the cron trigger can restart it
-          if [ "$NOW" -ge 0830 ] && [ "$NOW" -le 1925 ] && [ "$DAY" -le 20261213 ]; then
+          # keep chaining only 08:30-19:25 IST and until 19 Dec (protects free minutes); the cron trigger can restart it
+          if [ "$NOW" -ge 0830 ] && [ "$NOW" -le 1925 ] && [ "$DAY" -le 20261219 ]; then
             sleep 240
             gh workflow run post.yml -f dry_run=false
           else
