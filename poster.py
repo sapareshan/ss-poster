@@ -187,7 +187,7 @@ def event_photos():
     if not (tf.exists() and uf.exists()):
         return []
     tags = json.loads(tf.read_text(encoding="utf-8")).get("tags", {})
-    if not tags:
+    if not tags and not (RAW_ONLY and json.loads(tf.read_text(encoding="utf-8")).get("extra")):
         return []
     try:
         html = requests.get(uf.read_text().strip(), headers={"User-Agent": "Mozilla/5.0"}, timeout=60).text
@@ -197,7 +197,11 @@ def event_photos():
     urls = {}
     for u, w, h in re.findall(r'\["(https://lh3\.googleusercontent\.com/pw/[^"]+)",(\d+),(\d+)', html):
         urls.setdefault(u.rsplit("/", 1)[-1][-32:], u)
-    return [{"id": i, "url": urls[i], "person": t[0]} for i, t in tags.items() if i in urls and len(t) == 1]
+    out = [{"id": i, "url": urls[i], "person": t[0]} for i, t in tags.items() if i in urls and len(t) == 1]
+    if RAW_ONLY:   # untagged photos you approved: posted with generic captions, no names
+        extra = json.loads(tf.read_text(encoding="utf-8")).get("extra", [])
+        out += [{"id": i, "url": urls[i], "person": None} for i in extra if i in urls]
+    return out
 
 
 def fetch_album_photo(url):
@@ -286,18 +290,22 @@ def plan(posts, avatars, data, state, ev=()):
                 return {"family": "speech", "people": [q["person"]], "tpl": q, "caption": q["caption"]}
     recent = state["recent"]
     if RAW_ONLY:
-        used = {r.get("photo") for r in recent[:10]}
+        used = {r.get("photo") for r in recent[:40]}
         lp = {p for r in recent[:4] for p in r["people"]}
         cands = [x for x in ev if x["id"] not in used]
         cands = [x for x in cands if x["person"] not in lp] or cands
         if not cands:
             return None
         ph = random.choice(cands)
-        pool_name = {"other": "fun", "pillar": "hero", "leader": "respect"}[tier_full(ph["person"])]
-        short = ph["person"].split()[0]
+        if ph["person"]:
+            pool_name = {"other": "fun", "pillar": "hero", "leader": "respect"}[tier_full(ph["person"])]
+            short = ph["person"].split()[0]
+        else:
+            pool_name, short = "group", ""
         cap = random.choice([x for x in data["raw"][pool_name] if x.replace("{n}", short) not in own]
                             or data["raw"][pool_name]).replace("{n}", short)
-        return {"family": "event", "people": [ph["person"]], "tpl": {"kind": "raw"}, "photo": ph, "caption": cap, "raw": True}
+        return {"family": "event", "people": [ph["person"]] if ph["person"] else [], "tpl": {"kind": "raw"},
+                "photo": ph, "caption": cap, "raw": True}
     last_fams = [r["family"] for r in recent[:3]]
     last_people = {p for r in recent[:5] for p in r["people"]}
     since = {f: next((i for i, r in enumerate(recent) if r["family"] == f), 99) for f in WEIGHTS}
