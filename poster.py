@@ -189,10 +189,13 @@ def event_photos():
     tags = json.loads(tf.read_text(encoding="utf-8")).get("tags", {})
     if not tags and not (RAW_ONLY and json.loads(tf.read_text(encoding="utf-8")).get("extra")):
         return []
-    try:
-        html = requests.get(uf.read_text().strip(), headers={"User-Agent": "Mozilla/5.0"}, timeout=60).text
-    except Exception as e:
-        log("album fetch failed:", type(e).__name__)
+    html = ""
+    for link in [l.strip() for l in uf.read_text().splitlines() if l.strip()]:
+        try:
+            html += requests.get(link, headers={"User-Agent": "Mozilla/5.0"}, timeout=60).text
+        except Exception as e:
+            log("album fetch failed:", type(e).__name__)
+    if not html:
         return []
     urls = {}
     for u, w, h in re.findall(r'\["(https://lh3\.googleusercontent\.com/pw/[^"]+)",(\d+),(\d+)', html):
