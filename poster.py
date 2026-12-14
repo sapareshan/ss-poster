@@ -197,10 +197,11 @@ def event_photos():
     urls = {}
     for u, w, h in re.findall(r'\["(https://lh3\.googleusercontent\.com/pw/[^"]+)",(\d+),(\d+)', html):
         urls.setdefault(u.rsplit("/", 1)[-1][-32:], u)
-    out = [{"id": i, "url": urls[i], "person": t[0]} for i, t in tags.items() if i in urls and len(t) == 1]
+    cats = json.loads(tf.read_text(encoding="utf-8")).get("cat", {})
+    out = [{"id": i, "url": urls[i], "person": t[0], "cat": cats.get(i)} for i, t in tags.items() if i in urls and len(t) == 1]
     if RAW_ONLY:   # untagged photos you approved: posted with generic captions, no names
         extra = json.loads(tf.read_text(encoding="utf-8")).get("extra", [])
-        out += [{"id": i, "url": urls[i], "person": None} for i in extra if i in urls]
+        out += [{"id": i, "url": urls[i], "person": None, "cat": cats.get(i)} for i in extra if i in urls]
     return out
 
 
@@ -297,13 +298,14 @@ def plan(posts, avatars, data, state, ev=()):
         if not cands:
             return None
         ph = random.choice(cands)
-        if ph["person"]:
-            pool_name = {"other": "fun", "pillar": "hero", "leader": "respect"}[tier_full(ph["person"])]
-            short = ph["person"].split()[0]
+        short = ph["person"].split()[0] if ph["person"] else ""
+        if ph.get("cat") and data.get("cat", {}).get(ph["cat"]):
+            pool = data["cat"][ph["cat"]]   # caption written to match what the photo shows
+        elif ph["person"]:
+            pool = data["raw"][{"other": "fun", "pillar": "hero", "leader": "respect"}[tier_full(ph["person"])]]
         else:
-            pool_name, short = "group", ""
-        cap = random.choice([x for x in data["raw"][pool_name] if x.replace("{n}", short) not in own]
-                            or data["raw"][pool_name]).replace("{n}", short)
+            pool = data["raw"]["group"]
+        cap = random.choice([x for x in pool if x.replace("{n}", short) not in own] or pool).replace("{n}", short)
         return {"family": "event", "people": [ph["person"]] if ph["person"] else [], "tpl": {"kind": "raw"},
                 "photo": ph, "caption": cap, "raw": True}
     last_fams = [r["family"] for r in recent[:3]]
