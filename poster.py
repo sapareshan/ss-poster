@@ -265,7 +265,7 @@ def load_state():
 
 
 def save_state(st, family, people, caption, photo=None):
-    st["recent"] = ([{"family": family, "people": people, "caption": caption, "photo": photo}] + st["recent"])[:40]
+    st["recent"] = ([{"family": family, "people": people, "caption": caption, "photo": photo}] + st["recent"])[:400]
     STATE.write_text(json.dumps(st, ensure_ascii=False, indent=1), encoding="utf-8")
 
 
@@ -294,9 +294,13 @@ def plan(posts, avatars, data, state, ev=()):
                 return {"family": "speech", "people": [q["person"]], "tpl": q, "caption": q["caption"]}
     recent = state["recent"]
     if RAW_ONLY:
-        used = {r.get("photo") for r in recent[:40]}
+        # never repeat a photo until every photo in the pool has been used once
+        used = {r.get("photo") for r in recent}
         lp = {p for r in recent[:4] for p in r["people"]}
         cands = [x for x in ev if x["id"] not in used]
+        if not cands:   # whole pool used: start a new round, skipping the most recent half
+            used = {r.get("photo") for r in recent[:max(1, len(ev) // 2)]}
+            cands = [x for x in ev if x["id"] not in used]
         cands = [x for x in cands if x["person"] not in lp] or cands
         if not cands:
             return None
