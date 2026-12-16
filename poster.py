@@ -205,6 +205,11 @@ def event_photos():
     if RAW_ONLY:   # untagged photos you approved: posted with generic captions, no names
         extra = json.loads(tf.read_text(encoding="utf-8")).get("extra", [])
         out += [{"id": i, "url": urls[i], "person": None, "cat": cats.get(i)} for i in extra if i in urls]
+        # encrypted personal photos shipped in the repo (key lives only in the PHOTO_KEY secret)
+        pdir = HERE / "private_photos"
+        if os.environ.get("PHOTO_KEY") and (pdir / "index.json").exists():
+            idx = json.loads((pdir / "index.json").read_text(encoding="utf-8"))
+            out += [{"id": i, "url": None, "local": str(pdir / f"{i}.enc"), "person": None, "cat": c} for i, c in idx.items()]
     return out
 
 
@@ -558,7 +563,11 @@ def main():
                 if not c["back"] and not DEMO:
                     raise RuntimeError("backdrop generation failed")
             if c.get("raw"):
-                raw = requests.get(c["photo"]["url"] + "=w1600", timeout=60).content
+                if c["photo"].get("local"):
+                    from cryptography.fernet import Fernet
+                    raw = Fernet(os.environ["PHOTO_KEY"].encode()).decrypt(Path(c["photo"]["local"]).read_bytes())
+                else:
+                    raw = requests.get(c["photo"]["url"] + "=w1600", timeout=60).content
                 if raw[:2] != b"\xff\xd8":
                     raise RuntimeError("original photo is not a JPEG")
                 jpg = raw

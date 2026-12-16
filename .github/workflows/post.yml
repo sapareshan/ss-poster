@@ -28,6 +28,7 @@ jobs:
       SS_PASS: ${{ secrets.SS_PASS }}
       CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
       CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+      PHOTO_KEY: ${{ secrets.PHOTO_KEY }}
       EVENT_NAME: ${{ github.event_name }}
       DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run && '1' || '' }}
     steps:
