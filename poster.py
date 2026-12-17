@@ -550,7 +550,9 @@ def main():
                 log("No unused original photos available - skipping this slot (never posting edited images).")
                 return
             log("Family:", c["family"], "| People:", c["people"], "| Slot:", slot_now(), "\nCaption:", c["caption"])
-            if c["family"] == "event":
+            if c.get("raw"):
+                imgs = []   # raw mode uploads the original bytes below; nothing to pre-fetch
+            elif c["family"] == "event":
                 imgs = [fetch_album_photo(c["photo"]["url"])]
             elif c["family"] in ("reply", "star"):
                 imgs = [fetch_post_image(s, c["target"]["img"])]
